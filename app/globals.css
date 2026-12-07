@@ -165,6 +165,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 /* prodavnica: video po kategoriji */
 .hero-shop .hero-in { padding: 72px 24px 56px; }
 .hero-shop h1 { font-size: clamp(34px, 5vw, 56px); }
+/* isti video gore u svim sekcijama: mesto za dva reda opisa, kao kod Fudbala */
+.hero-shop .lead { min-height: 2lh; min-height: 54px; }
 
 @media (prefers-reduced-motion: reduce) { .cat-tile video, .hero-glow, .live-dot { animation: none; } .cat-tile video { display: none; } }
 @media (max-width: 600px) { .hero-meta { display: none; } .hero-center { padding-bottom: 140px; } }
