@@ -9,6 +9,8 @@ import ListingTile from '@/components/ListingTile';
 import DemoTiles from '@/components/DemoTiles';
 import { hasHero } from '@/lib/heroes';
 import SportFigures from '@/components/SportFigures';
+import SportArt, { SportArtTop } from '@/components/SportArt';
+import { hasArt } from '@/lib/art';
 import { LISTING_SELECT, type ListingRow } from '@/lib/listings';
 import { correctQuery } from '@/lib/spell';
 
@@ -100,11 +102,14 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
 
   const hero = vrsta === 'oprema' ? HERO.oprema : sports.length === 1 ? HERO[sports[0]] ?? HERO[''] : HERO[''];
 
-  const figs = sports.length === 1 && vrsta !== 'oprema' && hasHero(sports[0]) ? sports[0] : '';
+  const one = sports.length === 1 && vrsta !== 'oprema' ? sports[0] : '';
+  // crteži u prskanoj boji gde postoje, inače stari videi sa strane
+  const art = one && hasArt(one) ? one : '';
+  const figs = art || (one && hasHero(one) ? one : '');
 
   return (
     <div className={figs ? 'has-figs' : undefined}>
-    {figs ? <SportFigures sport={figs} /> : null}
+    {art ? <SportArt sport={art} /> : figs ? <SportFigures sport={figs} /> : null}
     <section className="hero hero-shop" aria-label="Prodavnica">
       <RotatingVideo key={sport ?? 'all'} category={sports.length === 1 && ['football', 'f1', 'nba', 'nfl', 'other'].includes(sports[0]) ? sports[0] : 'all'} />
       <div className="hero-in">
@@ -216,6 +221,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
           Aukcije
         </Link>
       </div>
+      {art ? <SportArtTop sport={art} /> : null}
       {items.length ? (
         <div className="grid-tiles">{items.map((x) => x.el)}</div>
       ) : filtered || q ? (
