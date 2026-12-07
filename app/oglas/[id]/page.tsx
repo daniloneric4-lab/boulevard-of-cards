@@ -43,7 +43,10 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
   const a = one(l.auctions);
   const ci = one(l.collection_items);
   const seller = one(l.seller);
-  const imgs = (l.listing_images ?? []).sort((x, y) => x.position - y.position);
+  const all = (l.listing_images ?? []).sort((x, y) => x.position - y.position);
+  // pozicija 1 je poleđina kartice (opciono), ostale su dodatne slike
+  const backImg = all.find((x) => x.position === 1);
+  const imgs = all.filter((x) => x.position !== 1);
   const mine = user?.id === l.seller_id;
   const [{ data: bids }, watch, { count: sales }, { data: rev }, { data: similar }, { data: ciFull }] = await Promise.all([
     a ? supabase.from('bids').select('amount_cents, created_at, bidder:profiles!bids_bidder_id_fkey(username)').eq('listing_id', id).order('created_at', { ascending: false }).limit(8) : Promise.resolve({ data: [] }),
@@ -112,6 +115,7 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
             seed={l.id}
             grade={gradeLabel(ci?.grader, ci?.grade)}
             image={listingImage(imgs[0]?.storage_path)}
+            backImage={backImg ? listingImage(backImg.storage_path) : null}
             title={l.title}
             back={[
               { label: 'Ocena', value: gradeLabel(ci?.grader, ci?.grade) },

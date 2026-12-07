@@ -67,6 +67,23 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
   const [price, setPrice] = useState('');
   const [preview, setPreview] = useState<string | null>(null);
   const [cropFile, setCropFile] = useState<File | null>(null);
+  // poleđina kartice, opciono
+  const [backPath, setBackPath] = useState('');
+  const [backState, setBackState] = useState<'' | 'busy' | 'ok' | 'err'>('');
+  const [backPreview, setBackPreview] = useState<string | null>(null);
+  const uploadBack = async (f: File) => {
+    setBackState('busy');
+    setBackPath('');
+    setBackPreview(URL.createObjectURL(f));
+    const blob = await shrink(f);
+    const path = `${userId}/${crypto.randomUUID()}.jpg`;
+    const { error } = await createClient().storage.from('listing-images').upload(path, blob, { contentType: 'image/jpeg' });
+    if (error) setBackState('err');
+    else {
+      setBackPath(path);
+      setBackState('ok');
+    }
+  };
   const upload = async (blob: Blob) => {
     setUpState('busy');
     setImgPath('');
@@ -90,7 +107,7 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
           e.preventDefault();
           setLocalErr('');
           if (cropFile) return setLocalErr('Prvo iseci karticu ili izaberi „Koristi celu sliku”.');
-          if (upState === 'busy') return setLocalErr('Slika se još šalje, sačekaj sekund.');
+          if (upState === 'busy' || backState === 'busy') return setLocalErr('Slika se još šalje, sačekaj sekund.');
           if (!imgPath) return setLocalErr('Dodaj sliku kartice. Oglas bez slike ne može da se objavi.');
           const n = Number(price.replace(/\s/g, '').replace(',', '.'));
           if (price && (!Number.isFinite(n) || n <= 0)) return setLocalErr('Cena nije ispravna.');
@@ -100,6 +117,7 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
         }}
       >
         <input type="hidden" name="image_path" value={imgPath} />
+        <input type="hidden" name="image_back_path" value={kind === 'card' ? backPath : ''} />
         <section className="card stack">
           <h3>1. Slikaj karticu</h3>
           <p className="muted" style={{ fontSize: 14 }}>
@@ -145,6 +163,37 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
           {upState === 'ok' ? <span style={{ fontSize: 13, color: 'var(--bc-green)' }}>✓ Slika je spremna</span> : null}
           {upState === 'err' ? (
             <span style={{ fontSize: 13, color: '#8a1c13' }}>Slika nije poslata. Pokušaj ponovo ili izaberi drugu (JPG, PNG ili WEBP).</span>
+          ) : null}
+          {kind === 'card' ? (
+            <div className="stack" style={{ gap: 8 }}>
+              <label className="fld">
+                Poleđina kartice (opciono)
+                <input
+                  className="inp"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) uploadBack(f);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {backPreview ? (
+                <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+                  <img src={backPreview} alt="Poleđina" style={{ width: 64, height: 90, objectFit: 'cover', borderRadius: 6 }} />
+                  {backState === 'busy' ? <span className="muted" style={{ fontSize: 13 }}>Šaljem poleđinu…</span> : null}
+                  {backState === 'ok' ? <span style={{ fontSize: 13, color: 'var(--bc-green)' }}>✓ Poleđina je spremna</span> : null}
+                  {backState === 'err' ? <span style={{ fontSize: 13, color: '#8a1c13' }}>Poleđina nije poslata. Probaj ponovo.</span> : null}
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => (setBackPath(''), setBackPreview(null), setBackState(''))}>
+                    Ukloni
+                  </button>
+                </div>
+              ) : (
+                <span className="muted" style={{ fontSize: 13 }}>Kupci vole da vide i zadnju stranu, zbog broja, ivica i ćoškova.</span>
+              )}
+            </div>
           ) : null}
         </section>
 

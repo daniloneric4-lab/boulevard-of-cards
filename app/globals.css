@@ -134,7 +134,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .hero-home::after { background: radial-gradient(ellipse 55% 60% at 50% 48%, rgba(21,21,30,.78) 0%, rgba(21,21,30,.35) 60%, rgba(21,21,30,.15) 100%), linear-gradient(180deg, rgba(21,21,30,.55) 0%, rgba(21,21,30,0) 30%, rgba(21,21,30,0) 70%, rgba(21,21,30,.9) 100%); }
 .hero-home > video { opacity: .85; }
 .hero-home { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
-.hero-home .hero-center { width: 100%; }
+.hero-home .hero-center { width: 100%; min-height: 100svh; justify-content: center; }
+.hero-home .hero-meta { position: absolute; top: 28px; left: 24px; right: 24px; width: auto; margin: 0; }
 .hero-search { display: flex; gap: 8px; width: 100%; max-width: 620px; margin-top: 8px; padding: 6px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(6px); }
 .hero-search input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 0; border-radius: 10px; background: #fff; color: var(--bc-carbon); font: 400 16px var(--font-sans, inherit); }
 .hero-search input:focus { outline: 2px solid var(--bc-red); outline-offset: 1px; }

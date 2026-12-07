@@ -302,6 +302,11 @@ export async function createListing(_: State, form: FormData): Promise<State> {
     await supabase.from('listings').delete().eq('id', listing.id);
     return fail('Slika nije sačuvana uz oglas. Pokušaj ponovo.');
   }
+  // poleđina kartice je opciona (pozicija 1)
+  const back = s(form, 'image_back_path');
+  if (back && back.startsWith(`${user.id}/`)) {
+    await supabase.from('listing_images').insert({ listing_id: listing.id, storage_path: back, position: 1 });
+  }
   if (mode === 'auction') {
     const days = Math.min(14, Math.max(1, parseInt(s(form, 'days') || '7', 10)));
     const { error: e3 } = await supabase.from('auctions').insert({

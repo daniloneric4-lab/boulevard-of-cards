@@ -8,12 +8,14 @@ export default function FlipCard({
   image,
   title,
   back,
+  backImage,
 }: {
   seed: string;
   grade: string;
   image?: string | null;
   title: string;
   back: { label: string; value: string }[];
+  backImage?: string | null; // fotografija poleđine, ako je prodavac dodao
 }) {
   const [flipped, setFlipped] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -51,6 +53,11 @@ export default function FlipCard({
               <span>BOULEVARD OF CARDS</span>
               <b>{grade}</b>
             </div>
+            {backImage ? (
+              <div className="slab-art">
+                <img src={backImage} alt="" />
+              </div>
+            ) : (
             <div className="flip-back-body">
               <img src="/boc-b.png" alt="" style={{ width: 54, opacity: 0.9 }} />
               <b style={{ fontSize: 13, lineHeight: 1.3 }}>{title}</b>
@@ -63,12 +70,13 @@ export default function FlipCard({
                 ))}
               </dl>
             </div>
+            )}
           </div>
         </div>
       </div>
       <div className="row" style={{ justifyContent: 'center' }}>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped}>
-          {flipped ? 'Prednja strana' : 'Okreni karticu'}
+          {flipped ? 'Prednja strana' : backImage ? 'Pogledaj poleđinu' : 'Okreni karticu'}
         </button>
         <span className="muted" style={{ fontSize: 12 }}>Pomeri miš preko kartice</span>
       </div>
