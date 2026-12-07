@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 const PAY_TEXT: Record<string, [string, string]> = {
   ips_qr: ['Plati IPS QR kodom', 'IPS QR kod sa iznosom i pozivom na broj šaljemo u obaveštenja i na e-poštu. Skeniraš ga u aplikaciji svoje banke i uplata se potvrđuje za nekoliko sekundi.'],
   bank_transfer: ['Plati uplatnicom', 'Podatke za uplatu (račun i poziv na broj) šaljemo u obaveštenja i na e-poštu. Rezervacija važi do roka za uplatu.'],
-  cash_on_delivery: ['Plaćaš pouzećem', 'Plaćaš kuriru pri preuzimanju. Ne moraš ništa da uplaćuješ unapred.'],
+  cash_on_delivery: ['Plaćaš pouzećem', 'Plaćaš poštaru gotovinom pri preuzimanju. Ne moraš ništa da uplaćuješ unapred.'],
   card: ['Plaćanje karticom', 'Otvara se sigurna stranica banke za unos kartice.'],
 };
 
@@ -27,7 +27,7 @@ export default async function OrderDone({ params }: { params: Promise<{ id: stri
     ['Porudžbina primljena', date(o.created_at, true), true],
     [o.payment_method === 'cash_on_delivery' ? 'Plaćanje pri preuzimanju' : 'Uplata', paid ? 'Potvrđena' : `Do ${date(o.pay_deadline, true)}`, paid],
     ['Pakovanje uz video', 'Snimak stiže u poruke pre slanja', ['shipped', 'delivered', 'completed'].includes(o.status)],
-    [o.shipping === 'pickup' ? 'Spremno za preuzimanje' : 'Poslato kurirom', 'Broj za praćenje dobijaš u obaveštenjima', ['shipped', 'delivered', 'completed'].includes(o.status)],
+    [o.shipping === 'pickup' ? 'Spremno za preuzimanje' : 'Poslato Poštom', 'Broj za praćenje dobijaš u obaveštenjima', ['shipped', 'delivered', 'completed'].includes(o.status)],
     ['Potvrdi prijem', 'U profilu, kad paket stigne', o.status === 'completed'],
   ];
 

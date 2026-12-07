@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <img src="/boc-b.png" alt="Boulevard of Cards" style={{ height: 28 }} />
             </Link>
             <span className="mono" style={{ fontSize: 12 }}>
-              IPS · Kartica · Uplatnica · Pouzeće
+              Pošta Srbije · Plaćanje pouzećem
             </span>
           </div>
           <div className="ftr-legal">

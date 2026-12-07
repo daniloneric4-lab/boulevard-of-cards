@@ -11,16 +11,14 @@ export default function BuyForm({ listingId, label }: { listingId: string; label
         <label className="fld" style={{ flex: '1 1 160px' }}>
           Dostava
           <select className="inp" name="shipping" defaultValue="courier">
-            <option value="courier">Kurir do vrata</option>
+            <option value="courier">Pošta do vrata</option>
             <option value="pickup">Lično preuzimanje</option>
           </select>
         </label>
         <label className="fld" style={{ flex: '1 1 160px' }}>
           Plaćanje
-          <select className="inp" name="payment" defaultValue="ips_qr">
-            <option value="ips_qr">IPS QR (instant)</option>
-            <option value="bank_transfer">Uplata na račun</option>
-            <option value="card">Kartica</option>
+          <select className="inp" name="payment" defaultValue="cash_on_delivery">
+            <option value="cash_on_delivery">Pouzećem</option>
           </select>
         </label>
       </div>

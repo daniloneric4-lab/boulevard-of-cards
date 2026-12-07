@@ -4,14 +4,12 @@ import { checkPromo, placeOrder } from '@/app/actions';
 import { money } from '@/lib/format';
 
 const SHIPS: [string, string, string][] = [
-  ['courier', 'Kurir do vrata', 'Srbija · 1–2 radna dana'],
+  ['courier', 'Pošta do vrata', 'Pošta Srbije · 1–3 radna dana'],
   ['pickup', 'Preuzimanje u Beogradu', 'Bez troška · uz najavu'],
 ];
 const PAYS: [string, string, string, boolean][] = [
-  ['ips_qr', 'IPS QR', 'Skeniraš u aplikaciji banke', true],
-  ['bank_transfer', 'Uplatnica', 'Rezervacija važi do roka za uplatu', true],
-  ['cash_on_delivery', 'Pouzećem', 'Plaćaš kuriru pri preuzimanju', true],
-  ['card', 'Platna kartica', 'Uskoro', false],
+  // za sada samo pouzeće, bez elektronskog plaćanja
+  ['cash_on_delivery', 'Pouzećem', 'Plaćaš poštaru gotovinom pri preuzimanju', true],
 ];
 
 export default function Checkout({
@@ -33,7 +31,7 @@ export default function Checkout({
 }) {
   const [state, action, pending] = useActionState(placeOrder, { ok: false, msg: '' });
   const [ship, setShip] = useState('courier');
-  const [pay, setPay] = useState('ips_qr');
+  const [pay, setPay] = useState('cash_on_delivery');
   const [promo, setPromo] = useState('');
   const [pct, setPct] = useState<number | null>(null);
   const [promoMsg, setPromoMsg] = useState('');

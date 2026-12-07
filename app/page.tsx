@@ -67,6 +67,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <span className="sr-only">Boulevard of Cards</span>
             <LogoIntro />
           </h1>
+          <form action="/prodavnica" method="get" role="search" className="hero-search">
+            <label htmlFor="hero-q" className="sr-only">Pretraga</label>
+            <input id="hero-q" name="q" type="search" placeholder="Šta vam treba? Kutija, set, igrač…" autoComplete="off" />
+            <button type="submit" className="btn btn-red">Traži</button>
+          </form>
           <p className="lead">Kolekcionari Balkana, na jednom bulevaru.</p>
           {nextDraw ? (
             <span className="draw-pill">

@@ -255,7 +255,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
 }
 
 const HERO: Record<string, { title: string; tag: string; video: string; poster: string }> = {
-  '': { title: 'Prodavnica', tag: 'Fudbal, F1, NBA, NFL i oprema. Plaćanje uplatom, IPS-om ili pouzećem.', video: '/hero-kartice.mp4', poster: '/hero-kartice.jpg' },
+  '': { title: 'Prodavnica', tag: 'Fudbal, F1, NBA, NFL i oprema. Dostava Poštom, plaćanje pouzećem.', video: '/hero-kartice.mp4', poster: '/hero-kartice.jpg' },
   football: { title: 'Fudbal', tag: 'Liga šampiona, Premijer liga i Bundesliga. Chrome, Merlin i Stadium Club.', video: '/kat-fudbal.mp4', poster: '/kat-fudbal.jpg' },
   f1: { title: 'F1', tag: 'Topps Chrome F1, Sapphire i Turbo Attax.', video: '/kat-f1.mp4', poster: '/kat-f1.jpg' },
   nba: { title: 'NBA', tag: 'Jokić, Dončić i nova rookie klasa. Chrome, Flagship i Finest.', video: '/kat-nba.mp4', poster: '/kat-nba.jpg' },

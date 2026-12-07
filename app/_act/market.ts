@@ -74,7 +74,7 @@ export async function buyListing(_: State, form: FormData): Promise<State> {
   const { error } = await supabase.rpc('buy_listing', {
     p_listing_id: s(form, 'listing_id'),
     p_shipping: s(form, 'shipping') === 'pickup' ? 'pickup' : 'courier',
-    p_payment: s(form, 'payment') || 'bank_transfer',
+    p_payment: 'cash_on_delivery', // za sada samo pouzeće
   });
   if (error) return fail(clean(error.message));
   revalidatePath('/', 'layout');

@@ -80,16 +80,16 @@ export default async function Draw({ params }: { params: Promise<{ id: string }>
               <div className="card-dark stack">
                 <h3>Izvučen si!</h3>
                 <p>
-                  Imaš do {date(entry.pay_deadline, true)} da platiš {money(d.price_cents, d.currency)}. Uputstvo za uplatu (IPS QR ili račun) je u obaveštenjima, a posle tog roka mesto ide sledećem na rezervnoj listi.
+                  Potvrdi kupovinu do {date(entry.pay_deadline, true)}. Kutija ti stiže Poštom, a {money(d.price_cents, d.currency)} plaćaš pouzećem pri preuzimanju. Uputstvo je u obaveštenjima, a ako ne potvrdiš u roku, mesto ide sledećem na rezervnoj listi.
                 </p>
                 <Link href="/obavestenja" className="btn btn-red" style={{ alignSelf: 'flex-start' }}>
-                  Uputstvo za uplatu
+                  Uputstvo
                 </Link>
               </div>
             ) : entry.status === 'paid' ? (
-              <div className="alert alert-ok">Uplata je potvrđena. Kutija ti stiže uz video pakovanja.</div>
+              <div className="alert alert-ok">Kupovina je potvrđena. Kutija ti stiže Poštom, uz video pakovanja, a plaćaš pouzećem.</div>
             ) : entry.status === 'waitlist' ? (
-              <div className="alert alert-info">Ovaj put nisi izvučen. Na rezervnoj si listi kao broj {entry.waitlist_position}. Ako neko ne plati u roku, kutija ide tebi.</div>
+              <div className="alert alert-info">Ovaj put nisi izvučen. Na rezervnoj si listi kao broj {entry.waitlist_position}. Ako neko ne potvrdi u roku, kutija ide tebi.</div>
             ) : entry.status === 'lost' || entry.status === 'forfeited' ? (
               <div className="alert alert-info">Ovaj put nisi izvučen. Srećno sledeći put!</div>
             ) : (

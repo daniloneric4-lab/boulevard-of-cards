@@ -46,7 +46,7 @@ export async function placeOrder(_: State, form: FormData): Promise<State> {
   const supabase = await createClient();
   const g = (k: string) => String(form.get(k) ?? '').trim();
   const shipping = g('shipping') === 'pickup' ? 'pickup' : 'courier';
-  const payment = g('payment') || 'ips_qr';
+  const payment = 'cash_on_delivery'; // za sada samo pouzeće
   const { data, error } = await supabase.rpc('place_official_order_v2', {
     p_shipping: shipping,
     p_payment: payment,

@@ -7,12 +7,12 @@ import { sendSupport } from '@/app/_act/market';
 export const metadata: Metadata = { title: 'Pomoć i pravila' };
 
 const SECS = [
-  { id: 'kupovina', label: 'Kupovina', title: 'Kako teče kupovina', lines: ['Izabereš karticu ili kutiju i platiš preko platforme: IPS QR, kartica, uplatnica ili pouzeće.', 'Novac čeka kod platnog procesora, prodavac šalje u roku navedenom u oglasu.', 'Kad potvrdiš prijem, tek tada prodavac dobija novac.'] },
+  { id: 'kupovina', label: 'Kupovina', title: 'Kako teče kupovina', lines: ['Izabereš karticu ili kutiju i poručiš je na sajtu.', 'Paket stiže Poštom Srbije, a plaćaš pouzećem, gotovinom poštaru pri preuzimanju.', 'Prodavac šalje u roku navedenom u oglasu.'] },
   { id: 'zastita', label: 'Zaštita kupca', title: 'Novac je zaštićen', lines: ['Ako stigne nešto drugo ili oštećeno, otvaraš spor u roku od 3 dana od prijema.', 'Tim odlučuje na osnovu poruka, fotografija i videa pakovanja.', 'Dogovor i plaćanje van platforme gube ovu zaštitu.'] },
   { id: 'izvlacenja', label: 'Izvlačenja', title: 'Fer izvlačenje za retke kutije', lines: ['Prijava je besplatna i jedna po nalogu. Plaćaš samo ako budeš izvučen.', 'Izvlačenje je nasumično i uživo, a rezultat se odmah upisuje na sajt.', 'Izvučeni imaju 24 sata za uplatu, posle toga mesto ide sledećem sa rezervne liste.'] },
   { id: 'aukcije', label: 'Aukcije', title: 'Pravila aukcija', lines: ['Ponuda je obavezujuća. Pobednik dobija porudžbinu i ima 24 sata da plati.', 'Ponuda u poslednja 2 minuta produžava aukciju za 2 minuta.', 'Prodavac ne sme da licitira na svom oglasu.'] },
   { id: 'dostava', label: 'Dostava i carina', title: 'Do vrata u regionu', lines: ['Srbija: kurirska služba za 1–2 radna dana ili preuzimanje u Beogradu.', 'BiH, Crna Gora i Severna Makedonija: carina i PDV su uračunati u cenu do vrata.', 'Svaka pošiljka ima broj za praćenje i video pakovanja.'] },
-  { id: 'placanje', label: 'Plaćanje', title: 'Načini plaćanja', lines: ['IPS QR: skeniraš u aplikaciji banke, uplata se potvrđuje za nekoliko sekundi.', 'Platna kartica: Visa, Mastercard i Dina preko sigurne stranice banke.', 'Uplatnica uz rezervaciju 48 sati, pouzeće samo za opremu i kutije.'] },
+  { id: 'placanje', label: 'Plaćanje', title: 'Načini plaćanja', lines: ['Za sada se plaća samo pouzećem: gotovinom poštaru kad ti paket stigne.', 'Ne uplaćuješ ništa unapred i ne unosiš podatke kartice.', 'Elektronsko plaćanje dodajemo kasnije.'] },
   { id: 'recnik', label: 'Rečnik', title: 'Reči koje ćeš sresti', lines: ['Hobby: kutija za kolekcionare, sa garantovanim autogramom ili relikvijom.', 'Refraktor: sjajna Chrome verzija kartice. Numerisana paralela (/99, /25) postoji u tačno toliko primeraka.', 'Slab: kartica u plastičnom kućištu sa ocenom (PSA, BGS, SGC, PCA).', 'Superfractor: jedini primerak paralele, 1/1.'] },
 ];
 const FAQ = [
@@ -21,7 +21,7 @@ const FAQ = [
   ['Šta je avans kod preordera?', 'Rezervišeš kutiju pre izlaska uz deo cene. Ostatak plaćaš kad kutija stigne kod nas, a ako izlazak kasni, avans možeš da vratiš.'],
   ['Kako radi otvaranje po timovima?', 'Kupiš mesto za tim, mi otvaramo kutije uživo i sve kartice tog tima idu tebi: poštom ili u tvoj sef.'],
   ['Kada prodavac dobija novac?', 'Kad kupac potvrdi prijem. Isplata stiže sledećeg radnog dana na račun koji je prodavac upisao u podešavanjima.'],
-  ['Mogu li da platim u evrima?', 'Cene se prikazuju u dinarima, a IPS i uplatnica idu u dinarima. Kartice iz inostranstva naplaćuju se po kursu banke.'],
+  ['Mogu li da platim u evrima?', 'Cene se prikazuju u dinarima i pouzeće se plaća u dinarima.'],
 ];
 
 export default async function Help() {
