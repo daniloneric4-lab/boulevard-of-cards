@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import LogoIntro from '@/components/LogoIntro';
 import RotatingVideo from '@/components/RotatingVideo';
+import HomeArt from '@/components/HomeArt';
 import { date, money, sportLabel, gradeLabel, listingImage } from '@/lib/format';
 import { getSessionInfo } from '@/lib/supabase/server';
 import CardArt from '@/components/CardArt';
@@ -45,11 +46,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
   return (
     <>
-      <section className="hero hero-home" aria-label="Boulevard of Cards">
-        <video autoPlay muted loop playsInline preload="auto" poster="/hero-kartice.jpg" aria-hidden="true">
-          <source src="/hero-kartice.mp4" type="video/mp4" />
-        </video>
-        <div className="hero-glow" aria-hidden="true" />
+      <section className="hero hero-home hero-white" aria-label="Boulevard of Cards">
+        <HomeArt />
         <div className="hero-in hero-center">
           <div className="hero-meta mono" aria-hidden="true">
             <span>
@@ -65,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           </div>
           <h1 className="logo-h1">
             <span className="sr-only">Boulevard of Cards</span>
-            <LogoIntro />
+            <LogoIntro ink />
           </h1>
           <form action="/prodavnica" method="get" role="search" className="hero-search">
             <label htmlFor="hero-q" className="sr-only">Pretraga</label>
@@ -84,17 +82,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               Otvori prodavnicu
             </Link>
             {user ? (
-              <Link href="/kolekcija" className="btn btn-ghost" style={{ color: '#fff', borderColor: 'var(--bc-line-dk)' }}>
+              <Link href="/kolekcija" className="btn btn-ghost" style={{ color: 'var(--bc-carbon)', borderColor: 'var(--bc-line)' }}>
                 Moja kolekcija
               </Link>
             ) : (
-              <Link href="/prijava?mode=signup" className="btn btn-ghost" style={{ color: '#fff', borderColor: 'var(--bc-line-dk)' }}>
+              <Link href="/prijava?mode=signup" className="btn btn-ghost" style={{ color: 'var(--bc-carbon)', borderColor: 'var(--bc-line)' }}>
                 Sign up
               </Link>
             )}
           </div>
         </div>
-        <div className="hero-arc" aria-hidden="true" />
       </section>
 
       {dobrodosao ? (

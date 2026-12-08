@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 // WEBM sa providnom pozadinom; Safari ne podrzava providni VP9, pa dobija MP4 sa "screen" mesanjem.
 const HOLD_AT = 7;
 
-export default function LogoIntro() {
+// ink: tamna slova za belu pozadinu (belo "OULEVARD" postaje tamno, crveno ostaje crveno)
+export default function LogoIntro({ ink = false }: { ink?: boolean }) {
   const [webm, setWebm] = useState(true);
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -23,7 +24,20 @@ export default function LogoIntro() {
       v.currentTime = HOLD_AT;
     }
   };
+  if (ink && !webm) {
+    // Safari: MP4 ima crnu pozadinu, pa na beloj stranici ide staticni logo
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className="logo-intro" src="/logo-dark.png" alt="" aria-hidden="true" />;
+  }
   return (
+    <>
+    {ink ? (
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <filter id="boc-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="1 -0.92 0 0 0  0.118 -0.038 0 0 0  0.1525 0 -0.0325 0 0  0 0 0 1 0" />
+        </filter>
+      </svg>
+    ) : null}
     <video
       ref={ref}
       key={webm ? 'webm' : 'mp4'}
@@ -38,7 +52,8 @@ export default function LogoIntro() {
       onEnded={() => {
         if (ref.current) ref.current.currentTime = HOLD_AT;
       }}
-      style={webm ? undefined : { mixBlendMode: 'screen' }}
+      style={ink ? { filter: 'url(#boc-ink)' } : webm ? undefined : { mixBlendMode: 'screen' }}
     />
+    </>
   );
 }

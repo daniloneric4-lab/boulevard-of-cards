@@ -22,13 +22,13 @@ const PICKS: Record<string, Pick[]> = {
     { img: 'football-4', faces: 'L' }, // kapiten u prugama slavi
   ],
   nba: [
-    { img: 'nba-1', faces: 'L' }, // zakucavanje
+    { img: 'nba-1', faces: 'L' }, // zakucavanje (Higgsfield)
     { img: 'nba-2', faces: 'L' }, // šut iz otklona
     { img: 'nba-3', faces: 'L' }, // dribling
   ],
   nfl: [
     { img: 'nfl-1', faces: 'L' }, // hvatanje jednom rukom
-    { img: 'nfl-2', faces: 'R' }, // kvoterbek baca
+    { img: 'nfl-2', faces: 'L' }, // kvoterbek baca
     { img: 'nfl-3', faces: 'L' }, // linebacker kroz blato
   ],
   other: [
