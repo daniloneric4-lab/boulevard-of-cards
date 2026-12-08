@@ -443,7 +443,7 @@ a.lnk:hover { text-decoration: underline; }
   .ha { position: absolute; bottom: 3vh; width: min(25vw, 480px); aspect-ratio: 3 / 4; }
   .ha-L { left: 0; }
   .ha-R { right: 0; }
-  .ha img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .ha img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(1.05) contrast(1.06); -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 14%); mask-image: linear-gradient(to top, transparent 0%, #000 14%); }
   .ha-flip img { transform: scaleX(-1); }
   .ha-cv { opacity: 0; clip-path: circle(0% at 62% 34%); transition: opacity 1.4s ease, clip-path 2.2s cubic-bezier(.3,.6,.2,1); }
   .home-art.on .ha-cv { opacity: 1; clip-path: circle(140% at 62% 34%); }
