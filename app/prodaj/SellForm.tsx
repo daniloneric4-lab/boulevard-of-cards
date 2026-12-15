@@ -8,6 +8,7 @@ import CardArt from '@/components/CardArt';
 import BoxArt from '@/components/BoxArt';
 import { FixNote } from '@/components/AutoFixInput';
 import { autocorrect } from '@/lib/spell';
+import AiEstimate from './AiEstimate';
 
 const MODES: [string, string, string][] = [
   ['fixed', 'Kupi odmah', 'Fiksna cena, kupac plaća odmah'],
@@ -62,6 +63,7 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
   const [title, setTitle] = useState(initialTitle);
   const [prevTitle, setPrevTitle] = useState<string | null>(null);
   const [kind, setKind] = useState('card');
+  const [sport, setSport] = useState(initialSport);
   const [grader, setGrader] = useState('raw');
   const [grade, setGrade] = useState('10');
   const [price, setPrice] = useState('');
@@ -164,6 +166,23 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
           {upState === 'err' ? (
             <span style={{ fontSize: 13, color: '#8a1c13' }}>Slika nije poslata. Pokušaj ponovo ili izaberi drugu (JPG, PNG ili WEBP).</span>
           ) : null}
+          {kind === 'card' && upState === 'ok' && imgPath ? (
+            <AiEstimate
+              path={imgPath}
+              back={backState === 'ok' ? backPath : ''}
+              grader={grader}
+              grade={grade}
+              onFill={(c) => {
+                if (c.title) { setTitle(c.title); setPrevTitle(null); }
+                if (['football', 'f1', 'nba', 'nfl', 'other'].includes(c.sport)) setSport(c.sport);
+                if (['raw', 'psa', 'bgs', 'sgc', 'pca'].includes(c.grader)) {
+                  setGrader(c.grader);
+                  if (c.grader !== 'raw' && c.grade) setGrade(String(c.grade));
+                }
+              }}
+              onPrice={(rsd) => setPrice(String(rsd))}
+            />
+          ) : null}
           {kind === 'card' ? (
             <div className="stack" style={{ gap: 8 }}>
               <label className="fld">
@@ -227,7 +246,7 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
             </label>
             <label className="fld" style={{ flex: '1 1 160px' }}>
               Sport
-              <select className="inp" name="sport" defaultValue={initialSport}>
+              <select className="inp" name="sport" value={sport} onChange={(e) => setSport(e.target.value)}>
                 {SPORTS.map((s) => (
                   <option key={s.key} value={s.key}>
                     {s.label}

@@ -458,3 +458,10 @@ a.lnk:hover { text-decoration: underline; }
 .sa.on canvas, .home-art.on .ha > * { transform-origin: 62% 90%; animation: bocArtBreath 5.5s ease-in-out infinite; }
 .sa:nth-child(2n).on canvas, .home-art.on .ha-R > * { animation-delay: -2.4s; }
 @media (prefers-reduced-motion: reduce) { .sa.on canvas, .home-art.on .ha > * { animation: none; } }
+
+/* AI procena kartice na stranici Prodaj */
+.ai-est { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #fff5f5, #f4f6ff); border: 1px solid var(--bc-line); font-size: 14px; }
+.ai-est-open { display: flex; flex-direction: column; align-items: stretch; }
+.ai-res { padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--bc-line); }
+.ai-price { font-size: 22px; font-weight: 800; color: var(--bc-carbon); }
+.ai-price .muted { font-size: 14px; font-weight: 500; }
