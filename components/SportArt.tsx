@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { ART, hasArt, type ArtScene } from '@/lib/art';
+import { findSources, startDrips } from '@/lib/drips';
 
 // Crteži u prskanoj boji sa strane liste kartica. Svaki crtež je prvo skica olovkom,
 // a kad se do njega dođe skrolovanjem boja se razliva od sportiste ka ivicama.
@@ -38,6 +39,7 @@ type Slot = {
   el: HTMLElement;
   sk: HTMLCanvasElement;
   cv: HTMLCanvasElement;
+  dr: HTMLCanvasElement;
   color: HTMLImageElement;
   sketch: HTMLImageElement;
   crop: number; // koliko visine slike se prikazuje (1 = cela, 0.75 = gornji deo)
@@ -56,6 +58,7 @@ function makeSlot(el: HTMLElement): Slot {
     el,
     sk: el.querySelector('canvas.sa-sk')!,
     cv: el.querySelector('canvas.sa-cv')!,
+    dr: el.querySelector('canvas.sa-dr')!,
     color,
     sketch,
     crop: Number(el.dataset.crop || 1),
@@ -80,6 +83,7 @@ function draw(s: Slot, p: number) {
   sk.style.opacity = (1 - p * 0.8).toFixed(3);
   if (!color.complete || !color.naturalWidth || !mask) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  if (s.dr.width !== W || s.dr.height !== H) { s.dr.width = W; s.dr.height = H; }
   const R = revealMap();
   const mh = Math.round(MH * s.crop);
   mask.width = MW; mask.height = mh;
@@ -109,6 +113,7 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[], l
     const slots = Array.from(box.querySelectorAll<HTMLElement>('.sa')).map(makeSlot);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
+    const stops: (() => void)[] = [];
     const tick = () => {
       raf = 0;
       const vh = window.innerHeight;
@@ -124,7 +129,16 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[], l
     slots.forEach((s) => {
       const on = () => { s.el.classList.add('on'); s.shown = -1; req(); };
       s.sketch.addEventListener('load', on);
-      s.color.addEventListener('load', () => { s.shown = -1; req(); });
+      const drip = () => {
+        const src = findSources(s.color, s.crop);
+        stops.push(startDrips(s.dr, src, () => {
+          if (s.shown < 0.92) return false;
+          const r = s.el.getBoundingClientRect();
+          return r.bottom > 0 && r.top < window.innerHeight;
+        }));
+      };
+      s.color.addEventListener('load', () => { s.shown = -1; req(); drip(); });
+      if (s.color.complete && s.color.naturalWidth) drip();
       if (s.sketch.complete) on();
     });
     layout?.();
@@ -138,6 +152,7 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[], l
       window.removeEventListener('resize', redraw);
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
+      stops.forEach((f) => f());
     };
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps
 }
@@ -147,6 +162,7 @@ function Art({ sc, crop }: { sc: ArtScene; crop?: number }) {
     <div className={'sa' + (sc.flip ? ' flip' : '')} data-img={sc.img} data-at={sc.at} data-side={sc.side} data-crop={crop ?? 1}>
       <canvas className="sa-sk" />
       <canvas className="sa-cv" />
+      <canvas className="sa-dr" />
     </div>
   );
 }
