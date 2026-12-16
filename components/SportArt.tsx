@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { ART, hasArt, type ArtScene } from '@/lib/art';
 import { findSources, startDrips } from '@/lib/drips';
+import { makeBreather, type Breather } from '@/lib/breath';
 
 // Crteži u prskanoj boji sa strane liste kartica. Svaki crtež je prvo skica olovkom,
 // a kad se do njega dođe skrolovanjem boja se razliva od sportiste ka ivicama.
@@ -44,6 +45,9 @@ type Slot = {
   sketch: HTMLImageElement;
   crop: number; // koliko visine slike se prikazuje (1 = cela, 0.75 = gornji deo)
   shown: number;
+  name: string;
+  b: Breather | null | undefined; // WebGL crtanje sa disanjem lika (null = nema WebGL-a)
+  m: HTMLCanvasElement | null; // maska razlivanja ovog crteža
 };
 
 function makeSlot(el: HTMLElement): Slot {
@@ -63,10 +67,30 @@ function makeSlot(el: HTMLElement): Slot {
     sketch,
     crop: Number(el.dataset.crop || 1),
     shown: -1,
+    name,
+    b: undefined,
+    m: null,
   };
 }
 
 const mask = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+
+// maska razlivanja za dati napredak p (alfa kanal)
+function buildMask(target: HTMLCanvasElement, crop: number, p: number) {
+  const R = revealMap();
+  const mh = Math.round(MH * crop);
+  if (target.width !== MW || target.height !== mh) { target.width = MW; target.height = mh; }
+  const mx = target.getContext('2d')!;
+  const md = mx.createImageData(MW, mh);
+  const e = 0.07;
+  for (let i = 0; i < MW * mh; i++) {
+    const t = (p * 1.25 - R[i]) / e;
+    md.data[i * 4 + 3] = t <= 0 ? 0 : t >= 1 ? 255 : Math.round(t * t * (3 - 2 * t) * 255);
+  }
+  mx.putImageData(md, 0, 0);
+}
+
+const now = () => performance.now() / 1000;
 
 function draw(s: Slot, p: number) {
   const { sk, cv, color, sketch } = s;
@@ -74,6 +98,18 @@ function draw(s: Slot, p: number) {
   if (!r.width) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+  if (s.dr.width !== W || s.dr.height !== H) { s.dr.width = W; s.dr.height = H; }
+  if (s.b === undefined) {
+    s.b = makeBreather(cv, s.name, color, sketch, s.crop);
+    if (s.b) sk.style.display = 'none';
+  }
+  if (s.b) {
+    // WebGL: skica, boja i disanje lika u jednom platnu
+    if (!s.m) s.m = document.createElement('canvas');
+    buildMask(s.m, s.crop, p);
+    s.b.draw(s.m, 1 - p * 0.8, now());
+    return;
+  }
   const sh = 1200 * s.crop;
   if (sketch.complete && sketch.naturalWidth && (sk.width !== W || sk.height !== H || !sk.dataset.done)) {
     sk.width = W; sk.height = H;
@@ -83,18 +119,7 @@ function draw(s: Slot, p: number) {
   sk.style.opacity = (1 - p * 0.8).toFixed(3);
   if (!color.complete || !color.naturalWidth || !mask) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  if (s.dr.width !== W || s.dr.height !== H) { s.dr.width = W; s.dr.height = H; }
-  const R = revealMap();
-  const mh = Math.round(MH * s.crop);
-  mask.width = MW; mask.height = mh;
-  const mx = mask.getContext('2d')!;
-  const md = mx.createImageData(MW, mh);
-  const e = 0.07;
-  for (let i = 0; i < MW * mh; i++) {
-    const t = (p * 1.25 - R[i]) / e;
-    md.data[i * 4 + 3] = t <= 0 ? 0 : t >= 1 ? 255 : Math.round(t * t * (3 - 2 * t) * 255);
-  }
-  mx.putImageData(md, 0, 0);
+  buildMask(mask, s.crop, p);
   const c = cv.getContext('2d')!;
   c.globalCompositeOperation = 'source-over';
   c.clearRect(0, 0, W, H);
@@ -125,6 +150,21 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[], l
       }
     };
     const req = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    // disanje: ~30 sličica u sekundi, samo za crteže koji su na ekranu i obojeni
+    let braf = 0, last = 0;
+    const breathe = (ms: number) => {
+      braf = requestAnimationFrame(breathe);
+      if (ms - last < 33) return;
+      last = ms;
+      const vh = window.innerHeight;
+      for (const s of slots) {
+        if (!s.b || !s.b.breathes || !s.m || s.shown <= 0) continue;
+        const r = s.el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) continue;
+        s.b.draw(s.m, 1 - s.shown * 0.8, now());
+      }
+    };
+    braf = requestAnimationFrame(breathe);
     const redraw = () => { slots.forEach((s) => { s.shown = -1; s.sk.dataset.done = ''; }); layout?.(); req(); };
     slots.forEach((s) => {
       const on = () => { s.el.classList.add('on'); s.shown = -1; req(); };
@@ -152,6 +192,7 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[], l
       window.removeEventListener('resize', redraw);
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
+      cancelAnimationFrame(braf);
       stops.forEach((f) => f());
     };
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps

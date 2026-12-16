@@ -454,10 +454,7 @@ a.lnk:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .ha-cv { opacity: 1; clip-path: none; transition: none; } .ha-sk { display: none; } }
 
 /* crteži lagano "dišu" kad se oboje (blago podizanje i širenje grudi), boja kaplje preko (lib/drips.ts) */
-@keyframes bocArtBreath { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.012); } }
-.sa.on canvas, .home-art.on .ha > * { transform-origin: 62% 90%; animation: bocArtBreath 5.5s ease-in-out infinite; }
-.sa:nth-child(2n).on canvas, .home-art.on .ha-R > * { animation-delay: -2.4s; }
-@media (prefers-reduced-motion: reduce) { .sa.on canvas, .home-art.on .ha > * { animation: none; } }
+/* disanje lika: lib/breath.ts (WebGL), pomera se samo sportista, ne cela slika */
 
 /* AI procena kartice na stranici Prodaj */
 .ai-est { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #fff5f5, #f4f6ff); border: 1px solid var(--bc-line); font-size: 14px; }
