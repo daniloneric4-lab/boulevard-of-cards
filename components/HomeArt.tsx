@@ -57,7 +57,7 @@ export default function HomeArt() {
     let raf = 0, last = 0;
     const loop = (ms: number) => {
       raf = requestAnimationFrame(loop);
-      if (ms - last < 33 || window.scrollY > window.innerHeight) return;
+      if (ms - last < 42 || window.scrollY > window.innerHeight || document.hidden) return;
       last = ms;
       draws.forEach((f) => f());
     };

@@ -110,8 +110,16 @@ export function makeBreather(
   }
   // svaki lik diše u svom ritmu, da ne dišu svi u isti mah
   const phase = [...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // softversko crtanje (bez grafičke kartice) je sporo: tada nema disanja, samo mirna slika
+  let slowGpu = false;
+  try {
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const ren = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    slowGpu = /swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(ren);
+  } catch {}
+  const reduce = slowGpu || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastMask: HTMLCanvasElement | null | undefined;
+  let maskV = -1;
 
   const api: Breather = {
     breathes: !!anchor && !reduce,
@@ -119,12 +127,15 @@ export function makeBreather(
       lastArgs = [mask, sk, t];
       const r = cv.getBoundingClientRect();
       if (!r.width) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // crtež je slikan, pa ne treba puna oštrina ekrana; manje piksela = brže
+      const dpr = Math.min(1.25, window.devicePixelRatio || 1);
       const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       gl.viewport(0, 0, W, H);
-      if (mask) up(3, T.M, mask);
-      else if (lastMask !== null) {
+      if (mask) {
+        const v = Number(mask.dataset.v || 0);
+        if (mask !== lastMask || v !== maskV) { up(3, T.M, mask); maskV = v; }
+      } else if (lastMask !== null) {
         gl.activeTexture(gl.TEXTURE3);
         gl.bindTexture(gl.TEXTURE_2D, T.M);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
