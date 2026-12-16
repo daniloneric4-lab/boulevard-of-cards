@@ -20,6 +20,17 @@ const MODES: [string, string, string][] = [
 
 const MAX_RSD = 20_000_000;
 
+// oznake kartice (čipovi)
+const TAGS: [string, string][] = [
+  ['rookie', 'Rookie (RC)'],
+  ['refractor', 'Refractor'],
+  ['autograph', 'Autogram'],
+  ['patch', 'Patch'],
+  ['numbered', 'Numerisana'],
+  ['insert', 'Insert'],
+  ['parallel', 'Parallel'],
+];
+
 // ponuđena stanja (biraju se iz padajuće liste)
 const CARD_STATES = [
   'Iz paketa pravo u zaštitu (Pack fresh)',
@@ -63,6 +74,9 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
   const [title, setTitle] = useState(initialTitle);
   const [prevTitle, setPrevTitle] = useState<string | null>(null);
   const [kind, setKind] = useState('card');
+  const [tags, setTags] = useState<string[]>([]);
+  const [serial, setSerial] = useState('');
+  const toggleTag = (t: string) => setTags((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]));
   const [lotCount, setLotCount] = useState('20');
   const [sport, setSport] = useState(initialSport);
   const [grader, setGrader] = useState('raw');
@@ -341,6 +355,52 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
               </label>
             )}
           </div>
+          {kind === 'card' ? (
+            <div className="stack" style={{ gap: 10 }}>
+              <label className="fld">
+                Igrač *
+                <input className="inp" name="player" required maxLength={80} placeholder="npr. Lamine Yamal" />
+              </label>
+              <div className="row" style={{ gap: 10 }}>
+                <label className="fld" style={{ flex: '1 1 200px' }}>
+                  Set / serija
+                  <input className="inp" name="set_name" maxLength={100} placeholder="Topps Chrome UCL" />
+                </label>
+                <label className="fld" style={{ flex: '1 1 140px' }}>
+                  Sezona
+                  <input className="inp" name="season" maxLength={20} placeholder="2024/25" />
+                </label>
+              </div>
+              <div className="row" style={{ gap: 10 }}>
+                <label className="fld" style={{ flex: '1 1 160px' }}>
+                  Broj kartice
+                  <input className="inp" name="card_number" maxLength={30} placeholder="#12" />
+                </label>
+                <label className="fld" style={{ flex: '1 1 160px' }}>
+                  Serijski broj
+                  <input className="inp" name="serial_number" maxLength={20} placeholder="12/99" value={serial}
+                    onChange={(e) => {
+                      setSerial(e.target.value);
+                      if (/\d+\s*\/\s*\d+/.test(e.target.value) && !tags.includes('numbered')) setTags((x) => [...x, 'numbered']);
+                    }}
+                  />
+                </label>
+              </div>
+              <div className="fld">
+                Oznake
+                <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                  {TAGS.map(([k, l]) => (
+                    <button type="button" key={k} onClick={() => toggleTag(k)} className={'btn btn-sm ' + (tags.includes(k) ? '' : 'btn-ghost')} style={{ borderRadius: 999 }} aria-pressed={tags.includes(k)}>
+                      {tags.includes(k) ? '✓ ' : ''}{l}
+                    </button>
+                  ))}
+                </div>
+                {tags.map((t) => (
+                  <input key={t} type="hidden" name="tags" value={t} />
+                ))}
+              </div>
+            </div>
+          ) : null}
           <label className="fld">
             Opis (nije obavezno)
             <textarea className="inp" name="description" maxLength={2000} />
