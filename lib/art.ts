@@ -14,7 +14,7 @@ const PICKS: Record<string, Pick[]> = {
     { img: 'f1-1', faces: 'L' }, // vozač sa podignutom pesnicom
     { img: 'f1-2', faces: 'L' }, // bolid u krivini, varnice
     { img: 'f1-3', faces: 'L' }, // vozač prska šampanjac
-    { img: 'f1-4', faces: 'R' }, // vozač sa kacigom pod rukom
+    { img: 'f1-4', faces: 'L' }, // vozač u kacigi, steže kaišić
   ],
   football: [
     { img: 'football-1', faces: 'L' }, // slavlje na kolenima

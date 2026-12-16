@@ -6,7 +6,7 @@
 
 // [sredina lika po širini, linija stopala po visini], u delovima slike (0..1)
 export const BREATH: Record<string, [number, number]> = {
-  'f1-1': [0.635, 0.988], 'f1-3': [0.635, 0.983], 'f1-4': [0.604, 0.953],
+  'f1-1': [0.635, 0.988], 'f1-3': [0.635, 0.983], 'f1-4': [0.506, 1],
   'football-1': [0.562, 0.808], 'football-2': [0.649, 0.829], 'football-3': [0.677, 0.897], 'football-4': [0.663, 0.77],
   'home-1': [0.401, 0.537], 'home-2': [0.532, 0.59],
   'nba-1': [0.583, 0.877], 'nba-2': [0.625, 0.867], 'nba-3': [0.61, 0.658], 'nba-4': [0.49, 0.912],
