@@ -260,6 +260,13 @@ export async function createListing(_: State, form: FormData): Promise<State> {
     }
   }
   if (!img) return fail('Dodaj sliku kartice. Oglas bez slike ne može da se objavi.');
+  const isCard = !isBox && !isSupply && !isLot;
+  const player = isCard ? s(form, 'player').slice(0, 80) : '';
+  if (isCard && player.length < 2) return fail('Upiši ime igrača.');
+  const TAGS_OK = ['rookie', 'refractor', 'autograph', 'patch', 'numbered', 'insert', 'parallel'];
+  const tags = isCard ? Array.from(new Set(form.getAll('tags').map(String).filter((t) => TAGS_OK.includes(t)))) : [];
+  const serialNo = isCard ? s(form, 'serial_number').slice(0, 20) : '';
+  if (serialNo && /\d+\s*\/\s*\d+/.test(serialNo) && !tags.includes('numbered')) tags.push('numbered');
   const { data: prof } = await supabase.from('profiles').select('city, country').eq('id', user.id).single();
   const { data: item, error: e1 } = await supabase
     .from('collection_items')
@@ -277,6 +284,12 @@ export async function createListing(_: State, form: FormData): Promise<State> {
       estimated_value_cents: price,
       currency: 'RSD',
       passport_code: 'BOC-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
+      player: player || null,
+      set_name: isCard ? s(form, 'set_name').slice(0, 100) || null : null,
+      season: isCard ? s(form, 'season').slice(0, 20) || null : null,
+      card_number: isCard ? s(form, 'card_number').slice(0, 30) || null : null,
+      serial_number: serialNo || null,
+      tags,
     })
     .select('id')
     .single();
