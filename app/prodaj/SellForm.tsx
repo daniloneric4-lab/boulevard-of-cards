@@ -88,11 +88,12 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
   const [backPath, setBackPath] = useState('');
   const [backState, setBackState] = useState<'' | 'busy' | 'ok' | 'err'>('');
   const [backPreview, setBackPreview] = useState<string | null>(null);
-  const uploadBack = async (f: File) => {
+  const [backCrop, setBackCrop] = useState<File | null>(null);
+  const uploadBack = async (f: Blob, previewUrl?: string) => {
     setBackState('busy');
     setBackPath('');
-    setBackPreview(URL.createObjectURL(f));
-    const blob = await shrink(f);
+    setBackPreview(previewUrl ?? URL.createObjectURL(f));
+    const blob = f instanceof File ? await shrink(f) : f;
     const path = `${userId}/${crypto.randomUUID()}.jpg`;
     const { error } = await createClient().storage.from('listing-images').upload(path, blob, { contentType: 'image/jpeg' });
     if (error) setBackState('err');
@@ -123,7 +124,7 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
           // ne koristimo action={run} da se forma ne bi obrisala ako nešto ne prođe
           e.preventDefault();
           setLocalErr('');
-          if (cropFile) return setLocalErr('Prvo iseci karticu ili izaberi „Koristi celu sliku”.');
+          if (cropFile || backCrop) return setLocalErr('Prvo iseci karticu ili izaberi „Koristi celu sliku”.');
           if (upState === 'busy' || backState === 'busy') return setLocalErr('Slika se još šalje, sačekaj sekund.');
           if (!imgPath) return setLocalErr('Dodaj sliku kartice. Oglas bez slike ne može da se objavi.');
           const n = Number(price.replace(/\s/g, '').replace(',', '.'));
@@ -236,14 +237,35 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
                   capture="environment"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
-                    if (f) uploadBack(f);
+                    if (f) {
+                      setBackPath('');
+                      setBackState('');
+                      setBackPreview(null);
+                      setBackCrop(f);
+                    }
                     e.target.value = '';
                   }}
                 />
               </label>
+              {backCrop ? (
+                <CardCropper
+                  key={'b' + backCrop.name + backCrop.size + backCrop.lastModified}
+                  file={backCrop}
+                  defaultRatio={grader === 'raw' ? 'card' : 'slab'}
+                  onDone={(blob, url) => {
+                    setBackCrop(null);
+                    uploadBack(blob, url);
+                  }}
+                  onSkip={() => {
+                    const f = backCrop;
+                    setBackCrop(null);
+                    uploadBack(f);
+                  }}
+                />
+              ) : null}
               {backPreview ? (
                 <div className="row" style={{ gap: 10, alignItems: 'center' }}>
-                  <img src={backPreview} alt="Poleđina" style={{ width: 64, height: 90, objectFit: 'cover', borderRadius: 6 }} />
+                  <img src={backPreview} alt="Poleđina" style={{ maxWidth: 90, maxHeight: 90, objectFit: 'contain', borderRadius: 6, background: 'var(--bc-carbon)' }} />
                   {backState === 'busy' ? <span className="muted" style={{ fontSize: 13 }}>Šaljem poleđinu…</span> : null}
                   {backState === 'ok' ? <span style={{ fontSize: 13, color: 'var(--bc-green)' }}>✓ Poleđina je spremna</span> : null}
                   {backState === 'err' ? <span style={{ fontSize: 13, color: '#8a1c13' }}>Poleđina nije poslata. Probaj ponovo.</span> : null}
