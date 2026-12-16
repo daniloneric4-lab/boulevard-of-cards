@@ -19,7 +19,10 @@ export default function FlipCard({
 }) {
   const [flipped, setFlipped] = useState(false);
   // položena (horizontalna) kartica dobija širi okvir
-  const [land, setLand] = useState(false);
+  // okvir prati stranu koja se trenutno vidi: prednja i poleđina mogu biti različito okrenute
+  const [landFront, setLandFront] = useState(false);
+  const [landBack, setLandBack] = useState(false);
+  const land = flipped && backImage ? landBack : landFront;
   const W = land ? 420 : 240;
   const H = land ? 358 : 377;
   const ref = useRef<HTMLDivElement>(null);
@@ -60,7 +63,7 @@ export default function FlipCard({
                 <img
                   src={image}
                   alt=""
-                  onLoad={(e) => setLand(e.currentTarget.naturalWidth > e.currentTarget.naturalHeight * 1.05)}
+                  onLoad={(e) => setLandFront(e.currentTarget.naturalWidth > e.currentTarget.naturalHeight * 1.05)}
                 />
               ) : null}
               <div className="flip-glare" style={{ background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,.45), rgba(255,255,255,0) 45%)` }} />
@@ -74,7 +77,12 @@ export default function FlipCard({
             </div>
             {backImage ? (
               <div className="slab-art" style={{ background: 'var(--bc-carbon)' }}>
-                <img src={backImage} alt="" style={{ objectFit: 'contain' }} />
+                <img
+                  src={backImage}
+                  alt=""
+                  style={{ objectFit: 'contain' }}
+                  onLoad={(e) => setLandBack(e.currentTarget.naturalWidth > e.currentTarget.naturalHeight * 1.05)}
+                />
               </div>
             ) : (
             <div className="flip-back-body">
