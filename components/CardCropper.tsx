@@ -160,8 +160,10 @@ export default function CardCropper({
   const [quad, setQuad] = useState<Quad | null>(null);
   const [found, setFound] = useState(true);
   const [ratio, setRatio] = useState(defaultRatio);
+  const [orient, setOrient] = useState<'v' | 'h'>('v');
   const [busy, setBusy] = useState(false);
-  const drag = useRef<number | null>(null);
+  const drag = useRef<number | null>(null); // 0–3 ćošak, -1 ceo okvir
+  const last = useRef<Pt | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -192,7 +194,10 @@ export default function CardCropper({
         { x: c.width * pad, y: c.height * (1 - pad) },
       ];
       setFound(!!q);
-      setQuad(q ? (q.map((p) => ({ x: p.x / s, y: p.y / s })) as Quad) : fallback);
+      const qq = q ? (q.map((p) => ({ x: p.x / s, y: p.y / s })) as Quad) : fallback;
+      // položena kartica: okvir širi nego viši
+      setOrient(dist(qq[0], qq[1]) > dist(qq[0], qq[3]) * 1.05 ? 'h' : 'v');
+      setQuad(qq);
       setSrc(full);
       setUrl(c.toDataURL('image/jpeg', 0.9));
     };
@@ -214,9 +219,11 @@ export default function CardCropper({
     await new Promise((r) => setTimeout(r, 20));
     const qw = (dist(quad[0], quad[1]) + dist(quad[3], quad[2])) / 2;
     const qh = (dist(quad[0], quad[3]) + dist(quad[1], quad[2])) / 2;
-    const r = RATIOS.find((x) => x.key === ratio)?.r ?? qw / qh;
-    const outH = Math.min(1200, Math.max(400, Math.round(qh)));
-    const outW = Math.round(outH * r);
+    const base = RATIOS.find((x) => x.key === ratio)?.r;
+    const r = base ? (orient === 'h' ? 1 / base : base) : qw / qh;
+    const long = Math.min(1200, Math.max(400, Math.round(Math.max(qw, qh))));
+    const outW = r >= 1 ? long : Math.round(long * r);
+    const outH = r >= 1 ? Math.round(long / r) : long;
     const img = warp(src, quad, outW, outH);
     const c = document.createElement('canvas');
     c.width = outW;
@@ -233,18 +240,77 @@ export default function CardCropper({
   };
 
   if (!src || !quad) return <div className="card muted">Tražim karticu na slici…</div>;
+
+  // nov okvir u sredini slike, u obliku uspravne ili položene kartice
+  const frameFor = (o: 'v' | 'h'): Quad => {
+    const base = RATIOS.find((x) => x.key === ratio)?.r ?? 2.5 / 3.5;
+    const r = o === 'h' ? 1 / base : base;
+    const cx = (quad[0].x + quad[1].x + quad[2].x + quad[3].x) / 4;
+    const cy = (quad[0].y + quad[1].y + quad[2].y + quad[3].y) / 4;
+    let h = src.height * 0.8;
+    let w = h * r;
+    if (w > src.width * 0.9) (w = src.width * 0.9), (h = w / r);
+    const x0 = Math.max(0, Math.min(src.width - w, cx - w / 2));
+    const y0 = Math.max(0, Math.min(src.height - h, cy - h / 2));
+    return [
+      { x: x0, y: y0 },
+      { x: x0 + w, y: y0 },
+      { x: x0 + w, y: y0 + h },
+      { x: x0, y: y0 + h },
+    ];
+  };
+  const setOrientation = (o: 'v' | 'h') => {
+    if (o === orient) return;
+    setOrient(o);
+    // ako je okvir pogrešnog oblika za izabranu orijentaciju, napravi nov
+    const w = dist(quad[0], quad[1]), h = dist(quad[0], quad[3]);
+    if ((o === 'h') !== (w > h)) setQuad(frameFor(o));
+  };
+  // okreni karticu za 90°: isti okvir, ali drugi ćošak postaje „gornji levi”
+  const rotate = () => {
+    setQuad([quad[3], quad[0], quad[1], quad[2]]);
+    setOrient((o) => (o === 'v' ? 'h' : 'v'));
+  };
+  const inside = (p: Pt) => {
+    let c = false;
+    for (let i = 0, j = 3; i < 4; j = i++) {
+      const a = quad[i], b = quad[j];
+      if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+    }
+    return c;
+  };
   const pts = quad.map((p) => `${(p.x / src.width) * 100},${(p.y / src.height) * 100}`).join(' ');
 
   return (
     <div className="card stack cropper" style={{ gap: 12 }}>
-      <b>{found ? 'Našli smo karticu. Pomeri ćoškove ako treba.' : 'Prevuci ćoškove na ćoškove kartice.'}</b>
+      <b>{found ? 'Našli smo karticu. Pomeri ćoškove ili ceo okvir ako treba.' : 'Prevuci ćoškove na ćoškove kartice, ili pomeri ceo okvir.'}</b>
       <div
         ref={box}
         className="cropper-box"
-        style={{ aspectRatio: `${src.width} / ${src.height}` }}
+        style={{ aspectRatio: `${src.width} / ${src.height}`, touchAction: 'none' }}
+        onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest('.cropper-dot')) return;
+          const p = toImg(e);
+          if (!inside(p)) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.current = -1;
+          last.current = p;
+        }}
         onPointerMove={(e) => {
           if (drag.current == null) return;
           const p = toImg(e);
+          if (drag.current === -1) {
+            // pomeranje celog okvira, bez izlaska van slike
+            const l = last.current ?? p;
+            let dx = p.x - l.x, dy = p.y - l.y;
+            for (const c of quad) {
+              dx = Math.min(Math.max(dx, -c.x), src.width - c.x);
+              dy = Math.min(Math.max(dy, -c.y), src.height - c.y);
+            }
+            last.current = p;
+            setQuad(quad.map((c) => ({ x: c.x + dx, y: c.y + dy })) as Quad);
+            return;
+          }
           const q = [...quad] as Quad;
           q[drag.current] = { x: Math.max(0, Math.min(src.width, p.x)), y: Math.max(0, Math.min(src.height, p.y)) };
           setQuad(q);
@@ -292,6 +358,19 @@ export default function CardCropper({
           </button>
         ))}
       </div>
+      {ratio !== 'free' ? (
+        <div className="chips" role="radiogroup" aria-label="Položaj kartice">
+          <button type="button" role="radio" aria-checked={orient === 'v'} className={'chip' + (orient === 'v' ? ' on' : '')} onClick={() => setOrientation('v')}>
+            ▯ Uspravna
+          </button>
+          <button type="button" role="radio" aria-checked={orient === 'h'} className={'chip' + (orient === 'h' ? ' on' : '')} onClick={() => setOrientation('h')}>
+            ▭ Položena
+          </button>
+          <button type="button" className="chip" onClick={rotate} title="Ako je kartica slikana bočno">
+            ↻ Okreni 90°
+          </button>
+        </div>
+      ) : null}
       <div className="row" style={{ gap: 8 }}>
         <button type="button" className="btn btn-red" onClick={cut} disabled={busy}>
           {busy ? 'Isecam…' : 'Iseci i koristi'}

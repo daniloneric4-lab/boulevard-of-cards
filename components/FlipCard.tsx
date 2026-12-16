@@ -18,6 +18,10 @@ export default function FlipCard({
   backImage?: string | null; // fotografija poleđine, ako je prodavac dodao
 }) {
   const [flipped, setFlipped] = useState(false);
+  // položena (horizontalna) kartica dobija širi okvir
+  const [land, setLand] = useState(false);
+  const W = land ? 420 : 240;
+  const H = land ? 358 : 377;
   const ref = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0, gx: 50, gy: 30 });
   const move = (e: React.PointerEvent) => {
@@ -33,29 +37,44 @@ export default function FlipCard({
       <div className="slab-stage slab-lg" ref={ref} onPointerMove={move} onPointerLeave={reset}>
         <div
           className={'flip' + (flipped ? ' is-flipped' : '')}
-          style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y + (flipped ? 180 : 0)}deg)` }}
-          role="img"
-          aria-label={flipped ? `${title}, zadnja strana` : title}
+          style={{ width: W, height: 'auto', aspectRatio: `${W} / ${H}`, maxWidth: '100%', cursor: 'pointer', transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y + (flipped ? 180 : 0)}deg)` }}
+          role="button"
+          tabIndex={0}
+          onClick={() => setFlipped((f) => !f)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setFlipped((f) => !f);
+            }
+          }}
+          aria-pressed={flipped}
+          aria-label={flipped ? `${title}, zadnja strana. Klikni za prednju stranu.` : `${title}. Klikni za zadnju stranu.`}
         >
-          <div className="flip-face slab" style={{ width: 240, height: 377 }}>
+          <div className="flip-face slab" style={{ width: '100%', height: '100%' }}>
             <div className="slab-top">
               <span>TOPPS</span>
               <b>{grade}</b>
             </div>
             <div className="slab-art" style={{ background: image ? undefined : artFor(seed) }}>
-              {image ? <img src={image} alt="" /> : null}
+              {image ? (
+                <img
+                  src={image}
+                  alt=""
+                  onLoad={(e) => setLand(e.currentTarget.naturalWidth > e.currentTarget.naturalHeight * 1.05)}
+                />
+              ) : null}
               <div className="flip-glare" style={{ background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,.45), rgba(255,255,255,0) 45%)` }} />
               <div className="boc-shine" />
             </div>
           </div>
-          <div className="flip-face flip-back slab" style={{ width: 240, height: 377 }}>
+          <div className="flip-face flip-back slab" style={{ width: '100%', height: '100%' }}>
             <div className="slab-top">
               <span>BOULEVARD OF CARDS</span>
               <b>{grade}</b>
             </div>
             {backImage ? (
-              <div className="slab-art">
-                <img src={backImage} alt="" />
+              <div className="slab-art" style={{ background: 'var(--bc-carbon)' }}>
+                <img src={backImage} alt="" style={{ objectFit: 'contain' }} />
               </div>
             ) : (
             <div className="flip-back-body">
@@ -78,7 +97,7 @@ export default function FlipCard({
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped}>
           {flipped ? 'Prednja strana' : backImage ? 'Pogledaj poleđinu' : 'Okreni karticu'}
         </button>
-        <span className="muted" style={{ fontSize: 12 }}>Pomeri miš preko kartice</span>
+        <span className="muted" style={{ fontSize: 12 }}>{backImage ? 'Klikni na karticu da vidiš poleđinu' : 'Klikni na karticu da je okreneš'}</span>
       </div>
     </div>
   );
