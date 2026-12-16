@@ -11,7 +11,7 @@ import SubmitButton from '@/components/SubmitButton';
 import ListingTile from '@/components/ListingTile';
 import { acceptBid, startConversation, toggleWatch, reportContent } from '@/app/_act/market';
 import { LISTING_MODE, date, gradeLabel, listingImage, money, sportLabel } from '@/lib/format';
-import { LISTING_SELECT, one, type ListingRow } from '@/lib/listings';
+import { LISTING_SELECT, TAG_LABEL, one, type ListingRow } from '@/lib/listings';
 import BidForm from './BidForm';
 import BuyForm from './BuyForm';
 import ViewPing from '@/components/ViewPing';
@@ -123,6 +123,10 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
             backImage={backImg ? listingImage(backImg.storage_path) : null}
             title={l.title}
             back={[
+              ...(ci?.player ? [{ label: 'Igrač', value: ci.player }] : []),
+              ...(ci?.set_name || ci?.season ? [{ label: 'Set', value: [ci?.set_name, ci?.season].filter(Boolean).join(' · ') }] : []),
+              ...(ci?.card_number ? [{ label: 'Broj kartice', value: ci.card_number }] : []),
+              ...(ci?.serial_number ? [{ label: 'Serijski broj', value: ci.serial_number }] : []),
               { label: 'Ocena', value: gradeLabel(ci?.grader, ci?.grade) },
               { label: 'Sertifikat', value: ci?.cert_number ? '#' + ci.cert_number : '—' },
               { label: 'Pasoš', value: ci?.passport_code ?? '—' },
@@ -154,7 +158,29 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
             <span className="pill">{gradeLabel(ci?.grader, ci?.grade)}</span>
             {ci?.passport_code ? <span className="pill">PASOŠ #{ci.passport_code}</span> : null}
             {l.is_checked_box ? <span className="pill pill-green">Proverena kutija</span> : null}
+            {ci?.serial_number ? <span className="pill">#{ci.serial_number}</span> : null}
+            {(ci?.tags ?? []).map((t) => (
+              <span key={t} className="pill">{TAG_LABEL[t] ?? t}</span>
+            ))}
           </div>
+          {ci?.player || ci?.set_name || ci?.card_number ? (
+            <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))', gap: 10, fontSize: 14 }}>
+              {[
+                ['Igrač', ci?.player],
+                ['Set / serija', ci?.set_name],
+                ['Sezona', ci?.season],
+                ['Broj kartice', ci?.card_number],
+                ['Serijski broj', ci?.serial_number],
+              ]
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k as string}>
+                    <div className="muted" style={{ fontSize: 12 }}>{k}</div>
+                    <b>{v}</b>
+                  </div>
+                ))}
+            </div>
+          ) : null}
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,40px)' }}>{l.title}</h1>
           <div className="row mono muted" style={{ gap: 14, fontSize: 13 }}>
             <span>👁 {views} {views === 1 ? 'pregled' : 'pregleda'}</span>
