@@ -145,7 +145,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <div className="cat-grid">
           {CATS.map((c) => (
             <Link key={c.key} href={`/prodavnica?sport=${c.key}`} className="cat-tile" style={{ ['--splash' as string]: c.splash }}>
-              <span className="cat-splash" aria-hidden="true" />
               <RotatingVideo category={c.key} preload="metadata" />
               <span className="cat-text">
                 <b>{c.label}</b>

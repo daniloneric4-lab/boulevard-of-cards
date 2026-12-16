@@ -111,7 +111,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
     <div className={figs ? 'has-figs' : undefined}>
     {art ? <SportArt sport={art} /> : figs ? <SportFigures sport={figs} /> : null}
     <section className="hero hero-shop" aria-label="Prodavnica">
-      <RotatingVideo key={sport ?? 'all'} category={sports.length === 1 && ['football', 'f1', 'nba', 'nfl', 'other'].includes(sports[0]) ? sports[0] : 'all'} />
+      <RotatingVideo key={sport ?? 'all'} category={sports.length === 1 && ['football', 'f1', 'nba', 'nfl', 'other'].includes(sports[0]) ? sports[0] : 'kartice'} />
       <div className="hero-in">
         <span className="kicker">Zvanična prodavnica</span>
         <h1>{hero.title}</h1>

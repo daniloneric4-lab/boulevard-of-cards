@@ -26,7 +26,7 @@ const PICKS: Record<string, Pick[]> = {
     { img: 'nba-1', faces: 'L' }, // zakucavanje (Higgsfield)
     { img: 'nba-2', faces: 'L' }, // šut iz otklona
     { img: 'nba-3', faces: 'L' }, // dribling
-    { img: 'nba-4', faces: 'L' }, // vrti loptu na prstu
+    { img: 'nba-4', faces: 'L' }, // polaganje, narandžasto
   ],
   nfl: [
     { img: 'nfl-1', faces: 'L' }, // hvatanje jednom rukom
