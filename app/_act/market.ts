@@ -240,7 +240,11 @@ export async function createListing(_: State, form: FormData): Promise<State> {
   const sport = s(form, 'sport') || 'other';
   const isBox = s(form, 'kind') === 'sealed_box';
   const isSupply = s(form, 'kind') === 'supply';
-  const grader = isBox || isSupply ? 'raw' : s(form, 'grader') || 'raw';
+  // paket kartica: više (base) kartica u jednom oglasu
+  const isLot = s(form, 'kind') === 'lot';
+  const lotCount = isLot ? Math.min(5000, Math.max(2, parseInt(s(form, 'lot_count') || '0', 10) || 0)) : 0;
+  if (isLot && lotCount < 2) return fail('Upiši koliko kartica ima u paketu (najmanje 2).');
+  const grader = isBox || isSupply || isLot ? 'raw' : s(form, 'grader') || 'raw';
   const grade = grader === 'raw' ? null : Number(s(form, 'grade').replace(',', '.')) || null;
   const price = toCents(form.get('price'));
   if ((mode === 'fixed' || mode === 'auction') && !price) return fail(mode === 'auction' ? 'Unesi početnu cenu.' : 'Unesi cenu.');
@@ -262,7 +266,7 @@ export async function createListing(_: State, form: FormData): Promise<State> {
     .insert({
       owner_id: user.id,
       title,
-      kind: isSupply ? 'supply' : isBox ? 'sealed_box' : grader === 'raw' ? 'card' : 'graded_card',
+      kind: isSupply ? 'supply' : isBox ? 'sealed_box' : isLot ? 'lot' : grader === 'raw' ? 'card' : 'graded_card',
       grader,
       grade,
       cert_number: s(form, 'cert') || null,
@@ -282,10 +286,10 @@ export async function createListing(_: State, form: FormData): Promise<State> {
     .insert({
       seller_id: user.id,
       collection_item_id: item.id,
-      kind: isSupply ? 'supply' : isBox ? 'sealed_box' : grader === 'raw' ? 'card' : 'graded_card',
+      kind: isSupply ? 'supply' : isBox ? 'sealed_box' : isLot ? 'lot' : grader === 'raw' ? 'card' : 'graded_card',
       sport,
-      title,
-      description: s(form, 'description').slice(0, 2000) || null,
+      title: isLot && !/\d+\s*(kom|kart)/i.test(title) ? `${title} · paket ${lotCount} kartica`.slice(0, 160) : title,
+      description: [isLot ? `U paketu: ${lotCount} kartica.` : '', s(form, 'description').slice(0, 2000)].filter(Boolean).join('\n') || null,
       mode,
       status: 'active',
       price_cents: mode === 'showcase' || mode === 'trade' ? null : price,

@@ -63,6 +63,7 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
   const [title, setTitle] = useState(initialTitle);
   const [prevTitle, setPrevTitle] = useState<string | null>(null);
   const [kind, setKind] = useState('card');
+  const [lotCount, setLotCount] = useState('20');
   const [sport, setSport] = useState(initialSport);
   const [grader, setGrader] = useState('raw');
   const [grade, setGrade] = useState('10');
@@ -97,7 +98,7 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
       setUpState('ok');
     }
   };
-  const gl = kind === 'supply' ? 'OPREMA' : kind === 'sealed_box' ? 'BOX' : grader === 'raw' ? 'RAW' : `${grader.toUpperCase()} ${grade}`;
+  const gl = kind === 'supply' ? 'OPREMA' : kind === 'sealed_box' ? 'BOX' : kind === 'lot' ? `PAKET ×${lotCount || '?'}` : grader === 'raw' ? 'RAW' : `${grader.toUpperCase()} ${grade}`;
 
   return (
     <div className="side">
@@ -121,7 +122,26 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
         <input type="hidden" name="image_path" value={imgPath} />
         <input type="hidden" name="image_back_path" value={kind === 'card' ? backPath : ''} />
         <section className="card stack">
-          <h3>1. Slikaj karticu</h3>
+          <div className="chips" role="radiogroup" aria-label="Šta postavljaš">
+            {[
+              ['card', 'Jedna kartica'],
+              ['lot', 'Paket kartica'],
+              ['sealed_box', 'Zatvorena kutija'],
+            ].map(([k, l]) => (
+              <button key={k} type="button" role="radio" aria-checked={kind === k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>
+                {l}
+              </button>
+            ))}
+          </div>
+          {kind === 'lot' ? (
+            <div className="ai-est ai-est-wait" style={{ borderStyle: 'solid' }}>
+              <div>
+                <b>Paket kartica</b>
+                <span className="muted"> Imaš više base kartica od po 100–200 dinara? Stavi ih sve u jedan oglas, slikaj ih zajedno i napiši koliko ih je.</span>
+              </div>
+            </div>
+          ) : null}
+          <h3>1. {kind === 'lot' ? 'Slikaj kartice zajedno' : kind === 'sealed_box' ? 'Slikaj kutiju' : 'Slikaj karticu'}</h3>
           <p className="muted" style={{ fontSize: 14 }}>
             Slikaj prednju stranu ravno, bez odsjaja. Ako je kartica u kućištu, neka se vidi ocena.
           </p>
@@ -165,6 +185,14 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
           {upState === 'ok' ? <span style={{ fontSize: 13, color: 'var(--bc-green)' }}>✓ Slika je spremna</span> : null}
           {upState === 'err' ? (
             <span style={{ fontSize: 13, color: '#8a1c13' }}>Slika nije poslata. Pokušaj ponovo ili izaberi drugu (JPG, PNG ili WEBP).</span>
+          ) : null}
+          {kind === 'card' && !(upState === 'ok' && imgPath) ? (
+            <div className="ai-est ai-est-wait">
+              <div>
+                <b>✦ AI procena kartice</b>
+                <span className="muted"> Kad dodaš sliku, AI prepozna karticu i kaže koliko otprilike vredi. Može i da ti popuni oglas.</span>
+              </div>
+            </div>
           ) : null}
           {kind === 'card' && upState === 'ok' && imgPath ? (
             <AiEstimate
@@ -219,7 +247,7 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
         <section className="card stack">
           <h3>2. Proveri podatke</h3>
           <label className="fld">
-            {kind === 'supply' ? 'Šta prodaješ (npr. 100 top loadera 35pt)' : kind === 'sealed_box' ? 'Kutija (godina, set, vrsta: Hobby, Jumbo…)' : 'Kartica (godina, set, igrač, paralela)'}
+            {kind === 'supply' ? 'Šta prodaješ (npr. 100 top loadera 35pt)' : kind === 'sealed_box' ? 'Kutija (godina, set, vrsta: Hobby, Jumbo…)' : kind === 'lot' ? 'Šta je u paketu (npr. Base kartice, 2025 Topps Chrome UCL)' : 'Kartica (godina, set, igrač, paralela)'}
             <input className="inp" name="title" required minLength={4} value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -240,7 +268,8 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
             <label className="fld" style={{ flex: '1 1 160px' }}>
               Šta prodaješ
               <select className="inp" name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>
-                <option value="card">Kartica</option>
+                <option value="card">Jedna kartica</option>
+                <option value="lot">Paket kartica</option>
                 <option value="sealed_box">Zatvorena kutija</option>
               </select>
             </label>
@@ -266,7 +295,22 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
               </select>
             </label>
             ) : null}
-            {kind !== 'card' ? (
+            {kind === 'lot' ? (
+              <>
+                <label className="fld" style={{ flex: '0 1 140px' }}>
+                  Broj kartica
+                  <input className="inp" name="lot_count" type="number" min={2} max={5000} value={lotCount} onChange={(e) => setLotCount(e.target.value)} required />
+                </label>
+                <label className="fld" style={{ flex: '1 1 200px' }}>
+                  Stanje kartica
+                  <select className="inp" name="condition" defaultValue="Odlična (Near Mint), sitni tragovi tek izbliza">
+                    {CARD_STATES.map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            ) : kind !== 'card' ? (
               <label className="fld" style={{ flex: '1 1 200px' }}>
                 Stanje kutije
                 <select className="inp" name="condition" defaultValue="Fabrički zatvorena, u originalnoj foliji">
@@ -320,8 +364,11 @@ export default function SellForm({ initialTitle = '', initialSport = 'football',
           {mode === 'fixed' || mode === 'auction' || mode === 'offers' ? (
             <div className="row" style={{ gap: 10 }}>
               <label className="fld" style={{ flex: '1 1 200px' }}>
-                {mode === 'auction' ? 'Početna cena (RSD)' : mode === 'offers' ? 'Okvirna cena (RSD, nije obavezno)' : 'Cena (RSD)'}
+                {(mode === 'auction' ? 'Početna cena (RSD)' : mode === 'offers' ? 'Okvirna cena (RSD, nije obavezno)' : 'Cena (RSD)') + (kind === 'lot' ? ' za ceo paket' : '')}
                 <input className="inp" name="price" inputMode="decimal" required={mode !== 'offers'} value={price} onChange={(e) => setPrice(e.target.value)} />
+                {kind === 'lot' && Number(price) > 0 && Number(lotCount) > 1 ? (
+                  <span className="muted" style={{ fontSize: 12 }}>≈ {Math.round(Number(price) / Number(lotCount)).toLocaleString('sr-Latn-RS')} RSD po kartici</span>
+                ) : null}
               </label>
               {mode === 'auction' ? (
                 <label className="fld" style={{ flex: '1 1 140px' }}>

@@ -11,6 +11,8 @@ import { makeBreather, type Breather } from '@/lib/breath';
 // Na telefonu ide samo prvi crtež, iznad liste.
 
 const MW = 150;
+const SKETCH_HOLD = 1.8; // sekundi samo skica
+const COLOR_TIME = 2.4; // sekundi za razlivanje boje
 const MH = 200;
 
 function hash(x: number, y: number) {
@@ -45,6 +47,7 @@ type Slot = {
   sketch: HTMLImageElement;
   crop: number; // koliko visine slike se prikazuje (1 = cela, 0.75 = gornji deo)
   shown: number;
+  seen: number; // kada je skica prvi put bila na ekranu (sekunde), -1 = još nije
   name: string;
   b: Breather | null | undefined; // WebGL crtanje sa disanjem lika (null = nema WebGL-a)
   m: HTMLCanvasElement | null; // maska razlivanja ovog crteža
@@ -67,6 +70,7 @@ function makeSlot(el: HTMLElement): Slot {
     sketch,
     crop: Number(el.dataset.crop || 1),
     shown: -1,
+    seen: -1,
     name,
     b: undefined,
     m: null,
@@ -145,7 +149,13 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[], l
       for (const s of slots) {
         const r = s.el.getBoundingClientRect();
         if (!r.height || r.bottom < -100 || r.top > vh + 100) continue;
-        const p = reduce ? 1 : Math.max(0, Math.min(1, (vh * 0.8 - r.top) / (vh * 0.65)));
+        // skica prvo stoji sama (SKETCH_HOLD s), pa se tek onda boja razliva, najbrže za COLOR_TIME s;
+        // skrol i dalje određuje dokle je boja stigla
+        const t = now();
+        if (s.seen < 0 && s.el.classList.contains('on') && r.top < vh * 0.85) s.seen = t;
+        const byScroll = Math.max(0, Math.min(1, (vh * 0.75 - r.top) / (vh * 0.6)));
+        const byTime = s.seen < 0 ? 0 : Math.max(0, Math.min(1, (t - s.seen - SKETCH_HOLD) / COLOR_TIME));
+        const p = reduce ? 1 : Math.min(byScroll, byTime);
         if (Math.abs(p - s.shown) > 0.003) { s.shown = p; draw(s, p); }
       }
     };
@@ -156,6 +166,7 @@ function useReveal(root: React.RefObject<HTMLElement | null>, deps: unknown[], l
       braf = requestAnimationFrame(breathe);
       if (ms - last < 33) return;
       last = ms;
+      tick();
       const vh = window.innerHeight;
       for (const s of slots) {
         if (!s.b || !s.b.breathes || !s.m || s.shown <= 0) continue;

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PaintArt from '@/components/PaintArt';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSessionInfo } from '@/lib/supabase/server';
@@ -87,8 +88,12 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
     <div className="page">
       <ViewPing kind="listing" id={l.id} />
       {novo ? (
-        <div className="alert alert-ok" role="status">
-          Oglas je objavljen i vidi se u prodavnici. Kartica je dodata u tvoju kolekciju.
+        <div className="novo-band" role="status">
+          <PaintArt img="home-2" size={110} delay={0.4} />
+          <span className="stack" style={{ gap: 4 }}>
+            <b style={{ fontSize: 20 }}>Tvoja kartica je na bulevaru!</b>
+            <span className="muted">Oglas je objavljen i vidi se u prodavnici. Kartica je dodata u tvoju kolekciju.</span>
+          </span>
         </div>
       ) : null}
       {prihvaceno ? (
@@ -113,7 +118,7 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
           ) : (
           <FlipCard
             seed={l.id}
-            grade={gradeLabel(ci?.grader, ci?.grade)}
+            grade={l.kind === 'lot' ? 'PAKET' : gradeLabel(ci?.grader, ci?.grade)}
             image={listingImage(imgs[0]?.storage_path)}
             backImage={backImg ? listingImage(backImg.storage_path) : null}
             title={l.title}

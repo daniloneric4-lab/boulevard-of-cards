@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import { isPresetAvatar } from '@/lib/avatars';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
@@ -65,7 +66,8 @@ export async function setAvatar(url: string): Promise<State> {
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, msg: 'Nisi prijavljen.' };
   const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/listing-images/${user.id}/`;
-  if (!url.startsWith(base)) return { ok: false, msg: 'Neispravna slika.' };
+  // svoja slika ili jedan od gotovih avatara sa crteža
+  if (!url.startsWith(base) && !isPresetAvatar(url)) return { ok: false, msg: 'Neispravna slika.' };
   const { error } = await supabase.from('profiles').update({ avatar_url: url }).eq('id', user.id);
   if (error) return { ok: false, msg: 'Slika nije sačuvana.' };
   revalidatePath('/', 'layout');

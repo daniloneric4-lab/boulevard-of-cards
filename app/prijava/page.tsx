@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PaintArt from '@/components/PaintArt';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import AuthForm from './AuthForm';
@@ -33,6 +34,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             <li key={p}>{p}</li>
           ))}
         </ul>
+        <PaintArt img="home-1" size={230} className="auth-art" />
       </div>
       <div className="stack" style={{ gap: 16 }}>
         {greska ? <div className="alert alert-err">Link iz mejla je već iskorišćen ili je istekao. Ako si već kliknuo na njega, nalog je potvrđen i samo se prijavi ovde.</div> : null}

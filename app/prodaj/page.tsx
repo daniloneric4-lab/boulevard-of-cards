@@ -11,7 +11,7 @@ export default async function Sell({ searchParams }: { searchParams: Promise<{ t
   const { user } = await requireUser('/prodaj');
   return (
     <>
-      <PageHero kicker="Prodaj ili izloži karticu" title="Oglas za 30 sekundi" lead="Slikaj karticu, proveri podatke i izaberi kako je nudiš. Plaćanje i slanje idu preko platforme, uz zaštitu za obe strane." />
+      <PageHero kicker="Prodaj ili izloži karticu" title="Oglas za 30 sekundi" lead="Slikaj karticu, a AI ti kaže koliko vredi i popuni oglas. Ti samo proveriš i izabereš kako je nudiš. Plaćanje i slanje idu preko platforme, uz zaštitu za obe strane." />
       <div className="page">
         <SellForm initialTitle={sp.title} initialSport={sp.sport} initialMode={sp.mode} userId={user.id} />
       </div>

@@ -5,6 +5,8 @@ import PageHero from '@/components/PageHero';
 import ListingTile from '@/components/ListingTile';
 import Empty from '@/components/Empty';
 import DemoTiles from '@/components/DemoTiles';
+import SportArt, { SportArtTop } from '@/components/SportArt';
+import { hasArt } from '@/lib/art';
 import { SPORTS } from '@/lib/format';
 import { LISTING_SELECT, one, type ListingRow } from '@/lib/listings';
 
@@ -35,8 +37,12 @@ export default async function Auctions({ searchParams }: { searchParams: Promise
     return `/aukcije${s ? '?' + s : ''}`;
   };
 
+  // isti crteži u prskanoj boji kao u prodavnici, kad je izabran sport
+  const art = sport && hasArt(sport) ? sport : '';
+
   return (
-    <>
+    <div className={art ? 'has-figs' : undefined}>
+      {art ? <SportArt sport={art} /> : null}
       <PageHero
         title="Aukcije"
            video={sport && ['football', 'f1', 'nba', 'nfl', 'other'].includes(sport) ? sport : 'all'}
@@ -83,6 +89,7 @@ export default async function Auctions({ searchParams }: { searchParams: Promise
             ))}
           </div>
         </div>
+        {art ? <SportArtTop sport={art} /> : null}
         {list.length ? (
           <div className="grid-tiles">
             {list.map((l) => (
@@ -90,7 +97,7 @@ export default async function Auctions({ searchParams }: { searchParams: Promise
             ))}
           </div>
         ) : view === 'all' ? (
-          <DemoTiles sport={sport} mode="Aukcija" cta="Postavi aukciju" href="/prodaj?mode=auction" />
+          <DemoTiles sport={sport} mode="Aukcija" cta="Postavi aukciju" href="/prodaj?mode=auction" repeat={art ? 5 : 1} />
         ) : (
           <Empty
             title={view === 'watch' ? 'Ne pratiš nijednu aukciju' : view === 'mine' ? 'Nemaš aktivnih ponuda' : 'Trenutno nema aktivnih aukcija'}
@@ -100,6 +107,6 @@ export default async function Auctions({ searchParams }: { searchParams: Promise
           />
         )}
       </div>
-    </>
+    </div>
   );
 }

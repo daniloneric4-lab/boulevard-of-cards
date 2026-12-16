@@ -8,6 +8,14 @@ export const metadata: Metadata = {
   title: { default: 'Boulevard of Cards', template: '%s · Boulevard of Cards' },
   description: 'Topps kartice i kutije za kolekcionare na Balkanu: zvanična prodavnica, izvlačenja, aukcije i razmena.',
   icons: { icon: '/boc-b.png' },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://boulevard-of-cards.vercel.app'),
+  openGraph: {
+    type: 'website',
+    siteName: 'Boulevard of Cards',
+    locale: 'sr_RS',
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Boulevard of Cards' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -13,10 +13,10 @@ import { LISTING_SELECT, one, type ListingRow } from '@/lib/listings';
 export const dynamic = 'force-dynamic';
 
 const CATS = [
-  { key: 'football', label: 'Fudbal', sub: 'Liga šampiona, Premijer liga, Bundesliga', video: 'fudbal' },
-  { key: 'f1', label: 'F1', sub: 'Chrome, Sapphire, Turbo Attax', video: 'f1' },
-  { key: 'nba', label: 'NBA', sub: 'Chrome, Flagship, Finest', video: 'nba' },
-  { key: 'nfl', label: 'NFL', sub: 'Chrome, Midnight, rookie klasa', video: 'nfl' },
+  { key: 'football', label: 'Fudbal', sub: 'Liga šampiona, Premijer liga, Bundesliga', video: 'fudbal', splash: '#19C46B' },
+  { key: 'f1', label: 'F1', sub: 'Chrome, Sapphire, Turbo Attax', video: 'f1', splash: '#FF8A00' },
+  { key: 'nba', label: 'NBA', sub: 'Chrome, Flagship, Finest', video: 'nba', splash: '#7B2FF7' },
+  { key: 'nfl', label: 'NFL', sub: 'Chrome, Midnight, rookie klasa', video: 'nfl', splash: '#1E5BFF' },
 ];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ dobrodosao?: string }> }) {
@@ -144,7 +144,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <h2>Kategorije</h2>
         <div className="cat-grid">
           {CATS.map((c) => (
-            <Link key={c.key} href={`/prodavnica?sport=${c.key}`} className="cat-tile">
+            <Link key={c.key} href={`/prodavnica?sport=${c.key}`} className="cat-tile" style={{ ['--splash' as string]: c.splash }}>
+              <span className="cat-splash" aria-hidden="true" />
               <RotatingVideo category={c.key} preload="metadata" />
               <span className="cat-text">
                 <b>{c.label}</b>
@@ -158,6 +159,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             Oprema i ostalo
           </Link>
         </div>
+      </section>
+
+      <section className="wrap section" style={{ paddingTop: 0 }}>
+        <Link href="/procena" className="ai-band">
+          <span className="stack" style={{ gap: 10 }}>
+            <span className="kicker">✦ Novo · AI procena</span>
+            <b className="ai-band-t">Koliko vredi tvoja kartica?</b>
+            <span className="muted">Slikaj je. AI prepozna igrača, set i paralelu, pogleda nedavne prodaje i kaže okvirnu cenu u dinarima. Besplatno.</span>
+            <span className="btn btn-red" style={{ alignSelf: 'flex-start' }}>Proceni karticu</span>
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/vizuali/art/home-2.webp" alt="" className="ai-band-art" loading="lazy" />
+        </Link>
       </section>
 
       {ending.length ? (

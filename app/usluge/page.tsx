@@ -113,6 +113,9 @@ export default async function Services({ searchParams }: { searchParams: Promise
               {v.label}
             </Link>
           ))}
+          <Link href="/procena" className="chip" style={{ background: 'transparent', color: '#fff', borderColor: 'var(--bc-line-dk)' }}>
+            ✦ AI procena
+          </Link>
         </div>
       </PageHero>
       <div className="page">

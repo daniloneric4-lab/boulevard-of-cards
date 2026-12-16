@@ -18,7 +18,7 @@ export default function ListingTile({ l }: { l: ListingRow }) {
         {l.kind === 'sealed_box' || l.kind === 'supply' ? (
           <BoxArt seed={l.id} image={listingImage(img?.storage_path)} />
         ) : (
-          <CardArt seed={l.id} grade={gradeLabel(ci?.grader, ci?.grade)} image={listingImage(img?.storage_path)} />
+          <CardArt seed={l.id} grade={l.kind === 'lot' ? 'PAKET' : gradeLabel(ci?.grader, ci?.grade)} image={listingImage(img?.storage_path)} />
         )}
         <span className="tile-tag">{sportLabel(l.sport)}</span>
         {a && !sold ? <span className="tile-time">{timeLeft(a.ends_at)}</span> : null}

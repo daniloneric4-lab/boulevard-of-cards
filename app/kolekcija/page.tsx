@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PaintArt from '@/components/PaintArt';
 import type { Metadata } from 'next';
 import { requireUser } from '@/lib/auth';
 import Avatar from '@/components/Avatar';
@@ -128,6 +129,7 @@ export default async function Collection({ searchParams }: { searchParams: Promi
             </div>
           ) : (
             <div className="empty">
+              <PaintArt img="football-4" size={170} />
               <span className="empty-t">{all.length ? 'Nema kartica u ovom filteru' : 'Kolekcija je prazna'}</span>
               <span className="muted">Kartice koje objaviš ili kupiš na sajtu ovde se pojavljuju same.</span>
             </div>

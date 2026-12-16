@@ -14,6 +14,7 @@ const PICKS: Record<string, Pick[]> = {
     { img: 'f1-1', faces: 'L' }, // vozač sa podignutom pesnicom
     { img: 'f1-2', faces: 'L' }, // bolid u krivini, varnice
     { img: 'f1-3', faces: 'L' }, // vozač prska šampanjac
+    { img: 'f1-4', faces: 'R' }, // vozač sa kacigom pod rukom
   ],
   football: [
     { img: 'football-1', faces: 'L' }, // slavlje na kolenima
@@ -25,11 +26,13 @@ const PICKS: Record<string, Pick[]> = {
     { img: 'nba-1', faces: 'L' }, // zakucavanje (Higgsfield)
     { img: 'nba-2', faces: 'L' }, // šut iz otklona
     { img: 'nba-3', faces: 'L' }, // dribling
+    { img: 'nba-4', faces: 'L' }, // vrti loptu na prstu
   ],
   nfl: [
     { img: 'nfl-1', faces: 'L' }, // hvatanje jednom rukom
     { img: 'nfl-2', faces: 'L' }, // kvoterbek baca
     { img: 'nfl-3', faces: 'L' }, // linebacker kroz blato
+    { img: 'nfl-4', faces: 'L' }, // trkač sa loptom pod rukom
   ],
   other: [
     { img: 'other-1', faces: 'L' }, // bejzbol, udarac lopte

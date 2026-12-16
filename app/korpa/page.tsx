@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PaintArt from '@/components/PaintArt';
 import type { Metadata } from 'next';
 import { getSessionInfo } from '@/lib/supabase/server';
 import CardArt from '@/components/CardArt';
@@ -42,6 +43,7 @@ export default async function Cart() {
       </div>
       {rows.length === 0 ? (
         <div className="empty">
+          <PaintArt img="nba-3" size={170} />
           <span className="empty-t">Korpa je prazna</span>
           <span className="muted">Kutije, kartice i oprema koje dodaš pojaviće se ovde.</span>
           <Link href="/prodavnica" className="btn btn-red">

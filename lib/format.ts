@@ -48,7 +48,7 @@ export const KIND: Record<string, string> = {
   sealed_box: 'Kutija',
   card: 'Kartica',
   graded_card: 'Gradirana kartica',
-  lot: 'Lot',
+  lot: 'Paket kartica',
   supply: 'Oprema',
 };
 
@@ -62,7 +62,7 @@ export const PAYMENT: Record<string, string> = {
 
 export function productImage(path: string | null | undefined) {
   if (!path) return null;
-  if (path.startsWith('http')) return path;
+  if (path.startsWith('http') || path.startsWith('/vizuali/')) return path;
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${path}`;
 }
 

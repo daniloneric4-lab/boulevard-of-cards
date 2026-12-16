@@ -11,16 +11,17 @@ type Card = {
 type Res = { ok: boolean; msg?: string; card?: Card; eur?: [number, number]; rsd?: [number, number] };
 
 export default function AiEstimate({
-  path, back, grader, grade, onFill, onPrice,
+  path, back, grader, grade, onFill, onPrice, autoOpen = false,
 }: {
   path: string;
   back: string;
   grader: string;
   grade: string;
-  onFill: (c: Card) => void;
-  onPrice: (rsd: number) => void;
+  onFill?: (c: Card) => void;
+  onPrice?: (rsd: number) => void;
+  autoOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   const [hint, setHint] = useState('');
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Res | null>(null);
@@ -101,14 +102,22 @@ export default function AiEstimate({
           <div className="muted" style={{ fontSize: 12 }}>
             Sigurnost prepoznavanja: {c.confidence}. Ovo je procena, nije garancija cene.
           </div>
-          <div className="row" style={{ gap: 8 }}>
-            <button type="button" className="btn btn-dark btn-sm" onClick={() => (onFill(c), setFilled(true))}>
-              {filled ? '✓ Podaci popunjeni' : 'Popuni podatke oglasa'}
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => onPrice(Math.round((res.rsd![0] + res.rsd![1]) / 2 / 50) * 50)}>
-              Stavi cenu {fmt(Math.round((res.rsd[0] + res.rsd[1]) / 2 / 50) * 50)} RSD
-            </button>
-          </div>
+          {onFill && onPrice ? (
+            <div className="row" style={{ gap: 8 }}>
+              <button type="button" className="btn btn-dark btn-sm" onClick={() => (onFill(c), setFilled(true))}>
+                {filled ? '✓ Podaci popunjeni' : 'Popuni podatke oglasa'}
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onPrice(Math.round((res.rsd![0] + res.rsd![1]) / 2 / 50) * 50)}>
+                Stavi cenu {fmt(Math.round((res.rsd[0] + res.rsd[1]) / 2 / 50) * 50)} RSD
+              </button>
+            </div>
+          ) : (
+            <div className="row" style={{ gap: 8 }}>
+              <a className="btn btn-red btn-sm" href={`/prodaj?title=${encodeURIComponent(c.title || '')}${['football', 'f1', 'nba', 'nfl', 'other'].includes(c.sport) ? '&sport=' + c.sport : ''}`}>
+                Prodaj ovu karticu
+              </a>
+            </div>
+          )}
         </div>
       ) : null}
     </div>

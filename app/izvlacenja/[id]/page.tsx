@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PaintArt from '@/components/PaintArt';
 import { notFound } from 'next/navigation';
 import { getSessionInfo } from '@/lib/supabase/server';
 import CardArt from '@/components/CardArt';
@@ -77,8 +78,10 @@ export default async function Draw({ params }: { params: Promise<{ id: string }>
             </Link>
           ) : entry ? (
             entry.status === 'won' ? (
-              <div className="card-dark stack">
-                <h3>Izvučen si!</h3>
+              <div className="card-dark stack win-card">
+                <span className="win-splash" aria-hidden="true" />
+                <PaintArt img="home-1" size={150} className="win-art" delay={0.3} />
+                <h3 className="win-t">Izvučen si!</h3>
                 <p>
                   Potvrdi kupovinu do {date(entry.pay_deadline, true)}. Kutija ti stiže Poštom, a {money(d.price_cents, d.currency)} plaćaš pouzećem pri preuzimanju. Uputstvo je u obaveštenjima, a ako ne potvrdiš u roku, mesto ide sledećem na rezervnoj listi.
                 </p>

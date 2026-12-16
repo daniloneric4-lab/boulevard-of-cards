@@ -15,10 +15,10 @@ export default function HomeArt() {
   const [on, setOn] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const t = window.setTimeout(() => setOn(true), 700);
+    const t = window.setTimeout(() => setOn(true), 2400); // skica prvo stoji sama, pa se oboji
     const stops: (() => void)[] = [];
     let ready = false;
-    const t2 = window.setTimeout(() => { ready = true; }, 3200);
+    const t2 = window.setTimeout(() => { ready = true; }, 5200);
     const draws: (() => void)[] = [];
     root.current?.querySelectorAll<HTMLElement>('.ha').forEach((el) => {
       const name = el.dataset.img!;

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { setAvatar } from '@/app/_act/account';
 import { createClient } from '@/lib/supabase/client';
 import { avatarUrl, initials } from '@/lib/format';
+import { AVATARS, avatarPath } from '@/lib/avatars';
 
 // Iseče sliku na kvadrat iz sredine i smanji na 512 px, pa je odmah pošalje.
 async function square(file: File): Promise<Blob> {
@@ -40,7 +41,17 @@ export default function AvatarPicker({ userId, current, name }: { userId: string
       setSt('err');
     }
   };
+  const choose = async (p: string) => {
+    setSt('busy');
+    const r = await setAvatar(p);
+    if (r.ok) {
+      setUrl(p);
+      setSt('ok');
+      router.refresh();
+    } else setSt('err');
+  };
   return (
+    <div className="stack" style={{ gap: 14 }}>
     <div className="row" style={{ gap: 16, alignItems: 'center' }}>
       <span className="ava" style={{ width: 84, height: 84, fontSize: 28, flex: 'none' }}>
         {url ? <img src={url} alt="" /> : initials(name)}
@@ -55,6 +66,21 @@ export default function AvatarPicker({ userId, current, name }: { userId: string
         {st === 'err' ? <span style={{ fontSize: 13, color: '#8a1c13' }}>Slika nije poslata. Probaj drugu (JPG, PNG ili WEBP).</span> : null}
         {!st ? <span className="muted" style={{ fontSize: 12 }}>Slika se sama iseče na kvadrat.</span> : null}
       </div>
+    </div>
+    <div className="stack" style={{ gap: 8 }}>
+      <span className="muted" style={{ fontSize: 13 }}>Ili izaberi lik sa bulevara:</span>
+      <div className="ava-grid" role="radiogroup" aria-label="Gotovi avatari">
+        {AVATARS.map((a) => {
+          const p = avatarPath(a);
+          return (
+            <button key={a} type="button" role="radio" aria-checked={url === p} className={'ava-opt' + (url === p ? ' on' : '')} onClick={() => choose(p)} disabled={st === 'busy'}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p} alt="" loading="lazy" />
+            </button>
+          );
+        })}
+      </div>
+    </div>
     </div>
   );
 }
