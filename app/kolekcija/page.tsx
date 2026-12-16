@@ -9,6 +9,7 @@ import WishForm from '@/components/WishForm';
 import { deleteCollectionItem, removeWish, updateCollectionItem } from '@/app/_act/market';
 import { SERVICE, SERVICE_STATUS, date, gradeLabel, listingImage, money } from '@/lib/format';
 
+import { TAG_LABEL } from '@/lib/listings';
 export const metadata: Metadata = { title: 'Moja kolekcija' };
 export const dynamic = 'force-dynamic';
 
@@ -95,6 +96,18 @@ export default async function Collection({ searchParams }: { searchParams: Promi
                   </div>
                   <div className="tile-body">
                     <span className="tile-title">{i.title}</span>
+                    {i.player || i.set_name || i.serial_number ? (
+                      <span className="muted" style={{ fontSize: 12 }}>
+                        {[i.player, [i.set_name, i.season].filter(Boolean).join(' '), i.card_number, i.serial_number ? '#' + i.serial_number : null].filter(Boolean).join(' · ')}
+                      </span>
+                    ) : null}
+                    {i.tags?.length ? (
+                      <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+                        {(i.tags as string[]).map((t) => (
+                          <span key={t} className="pill" style={{ fontSize: 11, padding: '2px 8px' }}>{TAG_LABEL[t] ?? t}</span>
+                        ))}
+                      </div>
+                    ) : null}
                     <span className="mono muted" style={{ fontSize: 12 }}>
                       {i.passport_code ? `#${i.passport_code}` : ''}
                     </span>
