@@ -45,7 +45,7 @@ export default async function Auctions({ searchParams }: { searchParams: Promise
       {art ? <SportArt sport={art} /> : null}
       <PageHero
         title="Aukcije"
-           video={sport && ['football', 'f1', 'nba', 'nfl', 'other'].includes(sport) ? sport : 'all'}
+           video={sport && ['football', 'f1', 'nba', 'nfl', 'other'].includes(sport) ? sport : 'kartice'}
              badge={
           <>
             <span className="live-dot" style={{ background: '#fff' }} /> {list.length} AUKCIJA UŽIVO

@@ -12,9 +12,9 @@ type Pick = { img: string; faces: 'L' | 'R' };
 const PICKS: Record<string, Pick[]> = {
   f1: [
     { img: 'f1-1', faces: 'L' }, // vozač sa podignutom pesnicom
-    { img: 'f1-2', faces: 'L' }, // bolid u krivini, varnice
+    { img: 'f1-2', faces: 'R' }, // vozač u narandžastom izlazi iz boksa, pokazuje napred
     { img: 'f1-3', faces: 'L' }, // vozač prska šampanjac
-    { img: 'f1-4', faces: 'L' }, // vozač u kacigi, steže kaišić
+    { img: 'f1-4', faces: 'R' }, // vozač u crno-zelenom slavi sa kacigom u ruci
   ],
   football: [
     { img: 'football-1', faces: 'L' }, // slavlje na kolenima
