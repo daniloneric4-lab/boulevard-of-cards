@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </div>
     );
   }
-  const [{ count: pendingRel }, { count: toPack }, { data: low }, { count: notArrived }, { count: drawsN }, { count: svcN }, { count: dispN }, { count: repN }, { count: payN }, { count: supN }] = await Promise.all([
+  const [{ count: pendingRel }, { count: toPack }, { data: low }, { count: notArrived }, { count: drawsN }, { count: svcN }, { count: dispN }, { count: repN }, { count: payN }, { count: supN }, { count: noImgBox }, { count: noImgNow }] = await Promise.all([
     supabase.from('releases').select('id', { count: 'exact', head: true }).eq('review_status', 'pending'),
     supabase.from('orders').select('id', { count: 'exact', head: true }).in('status', ['pending_payment', 'paid']),
     supabase.from('products').select('stock, low_stock_at, mode, is_visible'),
@@ -32,6 +32,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     supabase.from('payouts').select('id', { count: 'exact', head: true }).eq('status', 'ready'),
     supabase.from('support_messages').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+    supabase.from('releases').select('id', { count: 'exact', head: true }).eq('is_visible', true).is('image_url', null).gte('release_date', new Date().toISOString().slice(0, 10)),
+    supabase.from('topps_now').select('id', { count: 'exact', head: true }).eq('status', 'active').is('image_path', null),
   ]);
   const lowStock = (low ?? []).filter((p) => p.is_visible && p.mode === 'in_stock' && p.stock <= p.low_stock_at).length;
   const counts = {
@@ -43,6 +45,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     sporovi: (dispN ?? 0) + (repN ?? 0),
     isplate: payN ?? 0,
     podrska: supN ?? 0,
+    topps: (noImgBox ?? 0) + (noImgNow ?? 0),
   };
 
   return (

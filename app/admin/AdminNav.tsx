@@ -7,6 +7,7 @@ const ITEMS: [string, string, keyof Counts | null][] = [
   ['/admin/proizvodi', 'Proizvodi i zalihe', 'proizvodi'],
   ['/admin/porudzbine', 'Porudžbine', 'porudzbine'],
   ['/admin/izdanja', 'Izdanja', 'izdanja'],
+  ['/admin/topps', 'Topps praćenje', 'topps'],
   ['/admin/izvlacenja', 'Izvlačenja', 'izvlacenja'],
   ['/admin/live', 'Live otvaranja', null],
   ['/admin/usluge', 'Usluge', 'usluge'],
@@ -19,7 +20,7 @@ const ITEMS: [string, string, keyof Counts | null][] = [
   ['/admin/podesavanja', 'Podešavanja', null],
   ['/admin/dnevnik', 'Dnevnik', null],
 ];
-type Counts = { proizvodi: number; porudzbine: number; izdanja: number; izvlacenja: number; usluge: number; sporovi: number; isplate: number; podrska: number };
+type Counts = { proizvodi: number; porudzbine: number; izdanja: number; izvlacenja: number; usluge: number; sporovi: number; isplate: number; podrska: number; topps: number };
 
 export default function AdminNav({ counts }: { counts: Counts }) {
   const path = usePathname();

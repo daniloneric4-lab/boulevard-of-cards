@@ -6,7 +6,8 @@ import WishForm from '@/components/WishForm';
 import SubmitButton from '@/components/SubmitButton';
 import { removeWish } from '@/app/_act/market';
 import { quickWish } from '@/app/_act/wish';
-import { SPORTS, money, sportLabel } from '@/lib/format';
+import { SALE_TYPE, SPORTS, date, money, productImage, sportLabel } from '@/lib/format';
+import CardArt from '@/components/CardArt';
 import { cardNorm, correctQuery, wishMatches } from '@/lib/spell';
 
 export const metadata: Metadata = { title: 'Lista želja' };
@@ -15,8 +16,9 @@ export const dynamic = 'force-dynamic';
 type Cat = { id: string; sport: string; title: string | null; player: string | null; set_name: string | null; year: string | null; parallel: string | null };
 const label = (c: Cat) => c.title || [c.year, c.set_name, c.player, c.parallel].filter(Boolean).join(' · ');
 
-export default async function WishList({ searchParams }: { searchParams: Promise<{ q?: string; sport?: string; tacno?: string }> }) {
+export default async function WishList({ searchParams }: { searchParams: Promise<{ q?: string; sport?: string; tacno?: string; tab?: string }> }) {
   const sp = await searchParams;
+  const tab = sp.tab === 'kutije' ? 'kutije' : 'kartice';
   // može više sportova odjednom: ?sport=football,f1
   const sports = (sp.sport ?? '').split(',').filter((k) => SPORTS.some((s) => s.key === k));
   const sport = sports.length ? sports.join(',') : undefined;
@@ -30,10 +32,19 @@ export default async function WishList({ searchParams }: { searchParams: Promise
   if (sports.length) cq = cq.in('sport', sports);
   for (const tok of cardNorm(q).split(' ').filter((t) => t.length >= 2).slice(0, 6)) cq = cq.ilike('norm', `%${tok}%`);
 
-  const [{ data: cats }, { data: active }, { data: mine }] = await Promise.all([
+  const today = new Date().toISOString().slice(0, 10);
+  let bq = supabase.from('releases').select('id, name, sport, box_format, release_date, sale_type, image_url, source_url').eq('is_visible', true).gte('release_date', today).order('release_date').limit(60);
+  let nq = supabase.from('topps_now').select('id, title, sport, league, price_usd_cents, product_url, available_until, image_path').eq('status', 'active').eq('is_visible', true).order('first_seen_at', { ascending: false }).limit(60);
+  if (sports.length) {
+    bq = bq.in('sport', sports);
+    nq = nq.in('sport', sports);
+  }
+  const [{ data: cats }, { data: active }, { data: mine }, { data: boxes }, { data: nows }] = await Promise.all([
     cq,
     supabase.from('listings').select('id, title, catalog_id, price_cents, currency').eq('status', 'active').neq('mode', 'showcase').limit(1000),
-    user ? supabase.from('wishlist').select('id, query, catalog_id, max_price_cents, created_at, card_catalog(title, player, set_name, year, parallel, sport)').eq('user_id', user.id).order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
+    user ? supabase.from('wishlist').select('id, query, catalog_id, release_id, topps_now_id, max_price_cents, created_at, card_catalog(title, player, set_name, year, parallel, sport), releases(name, release_date, sale_type), topps_now(title, status)').eq('user_id', user.id).order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
+    bq,
+    nq,
   ]);
 
   const live = active ?? [];
@@ -41,19 +52,30 @@ export default async function WishList({ searchParams }: { searchParams: Promise
   const cards = ((cats ?? []) as Cat[])
     .map((c) => ({ ...c, n: onSite(c.id) }))
     .sort((a, b) => b.n - a.n || label(a).localeCompare(label(b), 'sr'));
-  type Wish = { id: string; query: string | null; catalog_id: string | null; max_price_cents: number | null; card_catalog: Cat | Cat[] | null };
+  type Rel = { name: string; release_date: string | null; sale_type: string };
+  type Now = { title: string; status: string };
+  type Wish = { id: string; query: string | null; catalog_id: string | null; release_id: string | null; topps_now_id: string | null; max_price_cents: number | null; card_catalog: Cat | Cat[] | null; releases: Rel | Rel[] | null; topps_now: Now | Now[] | null };
+  const first = <T,>(x: T | T[] | null): T | null => (Array.isArray(x) ? x[0] ?? null : x);
   const wishes = ((mine ?? []) as unknown as Wish[]).map((w) => {
-    const c = Array.isArray(w.card_catalog) ? w.card_catalog[0] : w.card_catalog;
-    const name = c ? label(c) : w.query ?? '';
+    const c = first(w.card_catalog);
+    const rel = first(w.releases);
+    const nw = first(w.topps_now);
+    const name = rel ? rel.name : nw ? nw.title : c ? label(c) : w.query ?? '';
+    const topps = rel ? `Kutija · ${SALE_TYPE[rel.sale_type] ?? ''}${rel.release_date ? ' · ' + date(rel.release_date) : ''}` : nw ? (nw.status === 'active' ? 'Topps NOW · u prodaji na Topps-u' : 'Topps NOW · više nije u prodaji') : null;
     const hits = live.filter((l) => (w.catalog_id && l.catalog_id === w.catalog_id) || (w.query && wishMatches(w.query, l.title)));
     const cheap = w.max_price_cents ? hits.filter((h) => h.price_cents != null && h.price_cents <= w.max_price_cents!) : hits;
-    return { ...w, name, hits: cheap };
+    return { ...w, name, topps, hits: cheap };
   });
+  const wishedRel = new Set(wishes.map((w) => w.release_id).filter(Boolean));
+  const wishedNow = new Set(wishes.map((w) => w.topps_now_id).filter(Boolean));
+  const tabHref = (t: string) => '/lista-zelja?tab=' + t + (sport ? '&sport=' + sport : '');
+  const usd = (c: number | null) => (c ? `${money(c, 'USD')} · ≈ ${money(Math.round((c * 117) / 1000) * 1000)}` : '');
   const wishedCat = new Set(wishes.map((w) => w.catalog_id).filter(Boolean));
   const exact = q && cards.some((c) => cardNorm(label(c)) === cardNorm(q));
   const suggestions = cards.slice(0, 200).map(label);
   const qs = (s?: string) => {
     const u = new URLSearchParams();
+    u.set('tab', 'kartice');
     if (q) u.set('q', q);
     if (s) u.set('sport', s);
     const t = u.toString();
@@ -65,9 +87,17 @@ export default async function WishList({ searchParams }: { searchParams: Promise
       <PageHero
         kicker="Lista želja"
         title="Traži karticu. Javljamo kad stigne."
-        lead="Upiši karticu ili kutiju koju tražiš. Čim je neko postavi na sajt, stiže ti obaveštenje. Možeš da postaviš i cenu ispod koje te zanima."
+        lead="Upiši karticu ili kutiju koju tražiš, ili izaberi nešto što Topps upravo izbacuje. Čim stigne na sajt, stiže ti obaveštenje."
       />
       <div className="page">
+        <div className="chips wish-tabs" role="tablist" aria-label="Kartice ili kutije">
+          <Link href={tabHref('kartice')} role="tab" aria-selected={tab === 'kartice'} className={'chip' + (tab === 'kartice' ? ' on' : '')}>
+            Kartice
+          </Link>
+          <Link href={tabHref('kutije')} role="tab" aria-selected={tab === 'kutije'} className={'chip' + (tab === 'kutije' ? ' on' : '')}>
+            Kutije
+          </Link>
+        </div>
         <div className="two" style={{ alignItems: 'start' }}>
           <section className="card stack">
             <h2 style={{ fontSize: 22 }}>Dodaj na listu</h2>
@@ -100,10 +130,12 @@ export default async function WishList({ searchParams }: { searchParams: Promise
                     <div className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
                       <b style={{ fontSize: 14 }}>{w.name}</b>
                       <span className="muted" style={{ fontSize: 12 }}>
-                        {w.max_price_cents ? `Javi kad je ispod ${money(w.max_price_cents)}` : 'Javi kad se pojavi'}
+                        {w.topps ?? (w.max_price_cents ? `Javi kad je ispod ${money(w.max_price_cents)}` : 'Javi kad se pojavi')}
                       </span>
                     </div>
-                    {w.hits.length ? (
+                    {w.topps ? (
+                      <span className="pill">Pratimo</span>
+                    ) : w.hits.length ? (
                       w.hits.length === 1 ? (
                         <Link href={`/oglas/${w.hits[0].id}`} className="pill pill-green">
                           Na sajtu · {money(w.hits[0].price_cents, w.hits[0].currency)}
@@ -134,10 +166,124 @@ export default async function WishList({ searchParams }: { searchParams: Promise
           </section>
         </div>
 
+        {tab === 'kutije' ? (
+          <section className="stack">
+            <div className="stack" style={{ gap: 4 }}>
+              <span className="kicker">Topps kalendar</span>
+              <h2>Tek izlaze</h2>
+              <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+                Kutije koje Topps izbacuje sledeće. Spisak se sam osvežava sa Topps kalendara. Klikni „Želim” i javljamo ti kad se otvori preorder ili izvlačenje i kad kutija stigne kod nas.
+              </p>
+            </div>
+            <SportChips sports={sports} href={(s) => '/lista-zelja?tab=kutije' + (s ? '&sport=' + s : '')} />
+            {(boxes ?? []).length ? (
+              <div className="grid-tiles">
+                {(boxes ?? []).map((r) => {
+                  const img = productImage(r.image_url);
+                  return (
+                    <div key={r.id} className="tile">
+                      <div className="tile-media">
+                        {img ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#f6f6f8' }} />
+                        ) : (
+                          <CardArt seed={r.id} grade="SEALED" />
+                        )}
+                        <span className="tile-tag">{sportLabel(r.sport)}</span>
+                        <span className="tile-time">{SALE_TYPE[r.sale_type] ?? 'Uskoro'}</span>
+                      </div>
+                      <div className="tile-body">
+                        <span className="tile-title">{r.name}</span>
+                        <span className="muted" style={{ fontSize: 13 }}>
+                          {[r.box_format, r.release_date ? 'izlazi ' + date(r.release_date) : null].filter(Boolean).join(' · ')}
+                        </span>
+                        <div className="tile-foot">
+                          {r.sale_type === 'draw' ? (
+                            <Link href="/izvlacenja" className="lnk" style={{ fontSize: 13 }}>
+                              Izvlačenje →
+                            </Link>
+                          ) : (
+                            <span />
+                          )}
+                          {wishedRel.has(r.id) ? (
+                            <span className="pill pill-green">✓ Na listi</span>
+                          ) : (
+                            <form action={quickWish}>
+                              <input type="hidden" name="release_id" value={r.id} />
+                              <input type="hidden" name="name" value={r.name} />
+                              <input type="hidden" name="back" value={tabHref('kutije')} />
+                              <SubmitButton className="btn btn-sm btn-dark" pendingText="…">
+                                Želim
+                              </SubmitButton>
+                            </form>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="alert alert-info">Trenutno nema najavljenih kutija za ovaj izbor.</div>
+            )}
+          </section>
+        ) : null}
+
+        {tab === 'kartice' && (nows ?? []).length ? (
+          <section className="stack">
+            <div className="stack" style={{ gap: 4 }}>
+              <span className="kicker">Topps NOW · sada u Topps shopu</span>
+              <h2>Kartice koje se upravo prodaju</h2>
+              <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+                Topps NOW kartice se štampaju samo dok traje prodaja, obično 1–3 dana. Klikni „Želim” i javljamo ti se dok je još u prodaji.
+              </p>
+            </div>
+            <div className="grid-tiles">
+              {(nows ?? []).map((n) => {
+                const img = productImage(n.image_path);
+                return (
+                  <div key={n.id} className="tile">
+                    <div className="tile-media">
+                      {img ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#f6f6f8' }} />
+                      ) : (
+                        <CardArt seed={n.id} grade="NOW" />
+                      )}
+                      <span className="tile-tag">{sportLabel(n.sport)}</span>
+                      {n.available_until ? <span className="tile-time">do {date(n.available_until)}</span> : null}
+                    </div>
+                    <div className="tile-body">
+                      <span className="tile-title">{n.title}</span>
+                      <span className="muted" style={{ fontSize: 13 }}>{usd(n.price_usd_cents)}</span>
+                      <div className="tile-foot">
+                        <span className="muted" style={{ fontSize: 12 }}>{n.league ?? ''}</span>
+                        {wishedNow.has(n.id) ? (
+                          <span className="pill pill-green">✓ Na listi</span>
+                        ) : (
+                          <form action={quickWish}>
+                            <input type="hidden" name="topps_now_id" value={n.id} />
+                            <input type="hidden" name="name" value={n.title} />
+                            <input type="hidden" name="back" value={tabHref('kartice')} />
+                            <SubmitButton className="btn btn-sm btn-dark" pendingText="…">
+                              Želim
+                            </SubmitButton>
+                          </form>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+
+        {tab === 'kartice' ? (
         <section className="stack">
           <div className="row between">
             <div className="stack" style={{ gap: 4 }}>
-              <span className="kicker">Sve kartice i kutije</span>
+              <span className="kicker">Sve kartice</span>
               <h2>Izaberi iz spiska</h2>
             </div>
             <form action="/lista-zelja" role="search" className="row" style={{ flexWrap: 'nowrap', minWidth: 'min(460px, 100%)' }}>
@@ -221,7 +367,25 @@ export default async function WishList({ searchParams }: { searchParams: Promise
             <div className="alert alert-info">Nema rezultata za ovaj izbor.</div>
           )}
         </section>
+        ) : null}
       </div>
     </>
+  );
+}
+
+function SportChips({ sports, href }: { sports: string[]; href: (s?: string) => string }) {
+  return (
+    <div className="chips" aria-label="Sport">
+      {SPORTS.map((s) => {
+        const on = sports.includes(s.key);
+        const next = (on ? sports.filter((x) => x !== s.key) : [...sports, s.key]).join(',') || undefined;
+        return (
+          <Link key={s.key} href={href(next)} className={'chip' + (on ? ' on' : '')} aria-pressed={on}>
+            {s.label}
+            {on ? ' ×' : ''}
+          </Link>
+        );
+      })}
+    </div>
   );
 }

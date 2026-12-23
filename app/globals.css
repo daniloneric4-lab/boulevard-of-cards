@@ -561,3 +561,7 @@ a.lnk:hover { text-decoration: underline; }
 .ava-opt:hover { transform: scale(1.06); }
 .ava-opt.on { border-color: var(--bc-red, #e10600); }
 .ava-opt:disabled { opacity: .6; cursor: wait; }
+
+/* lista želja: Kartice / Kutije */
+.wish-tabs { margin-bottom: 4px; }
+.wish-tabs .chip { font-size: 15px; padding: 10px 22px; }

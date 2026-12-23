@@ -158,4 +158,9 @@ export const NOTIF: Record<string, { title: string; href?: (p: Record<string, st
   listing_watched: { title: 'Neko prati tvoj oglas', href: (p) => `/oglas/${p.listing_id}` },
   new_bid: { title: 'Nova ponuda na tvojoj aukciji', href: (p) => `/oglas/${p.listing_id}` },
   wish_match: { title: 'Kartica sa tvoje liste želja je na sajtu', href: (p) => `/oglas/${p.listing_id}` },
+  topps_new_box: { title: 'Nova kutija na Topps kalendaru: dodaj sliku', href: () => '/admin/topps' },
+  topps_new_card: { title: 'Nova Topps NOW kartica: dodaj sliku', href: () => '/admin/topps' },
+  topps_now_gone: { title: 'Topps NOW kartica sa tvoje liste više nije u prodaji', href: () => '/lista-zelja?tab=kartice' },
+  release_update: { title: 'Promena kod kutije koju čekaš', href: () => '/lista-zelja?tab=kutije' },
 };
+export const SALE_TYPE: Record<string, string> = { preorder: 'Preorder', draw: 'Izvlačenje', order: 'U prodaji', coming_soon: 'Uskoro' };
