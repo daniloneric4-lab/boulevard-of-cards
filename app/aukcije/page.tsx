@@ -38,7 +38,7 @@ export default async function Auctions({ searchParams }: { searchParams: Promise
   };
 
   // isti crteži u prskanoj boji kao u prodavnici, kad je izabran sport
-  const art = sport && hasArt(sport) ? sport : '';
+  const art = sport && hasArt(sport) ? sport : !sport && hasArt('all') ? 'all' : '';
 
   return (
     <div className={art ? 'has-figs' : undefined}>

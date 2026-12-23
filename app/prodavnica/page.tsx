@@ -54,13 +54,14 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
   if (q) query = query.ilike('name', `%${q.replace(/[%_]/g, '')}%`);
   if (vrsta === 'kutije') query = query.eq('kind', 'sealed_box');
   if (vrsta === 'kartice') query = query.in('kind', CARD_KINDS);
+  // oprema (folije, top loaderi, albumi) stoji samo pod „Oprema”
   if (vrsta === 'oprema') query = query.eq('kind', 'supply');
-  else if (sports.length) query = query.neq('kind', 'supply');
+  else query = query.neq('kind', 'supply');
   let lq = supabase.from('listings').select(LISTING_SELECT + ', view_count').eq('status', 'active').neq('mode', 'showcase').limit(60);
   if (vrsta === 'kutije') lq = lq.eq('kind', 'sealed_box');
   if (vrsta === 'kartice') lq = lq.in('kind', CARD_KINDS);
   if (vrsta === 'oprema') lq = lq.eq('kind', 'supply');
-  else if (sports.length) lq = lq.neq('kind', 'supply');
+  else lq = lq.neq('kind', 'supply');
   lq = sort === 'popular' ? lq.order('view_count', { ascending: false }).order('created_at', { ascending: false }) : sort === 'price_asc' ? lq.order('price_cents', { ascending: true, nullsFirst: false }) : sort === 'price_desc' ? lq.order('price_cents', { ascending: false, nullsFirst: false }) : lq.order('created_at', { ascending: false });
   if (nacin && ['fixed', 'auction', 'offers', 'trade'].includes(nacin)) lq = lq.eq('mode', nacin);
   if (od) lq = lq.gte('price_cents', od);
@@ -104,7 +105,8 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
 
   const one = sports.length === 1 && vrsta !== 'oprema' ? sports[0] : '';
   // crteži u prskanoj boji gde postoje, inače stari videi sa strane
-  const art = one && hasArt(one) ? one : '';
+  // „Sve” (bez izabranog sporta) ima svoje likove, koji se ne mešaju sa onima iz pojedinačnih sportova
+  const art = one && hasArt(one) ? one : !sports.length && vrsta !== 'oprema' && hasArt('all') ? 'all' : '';
   const figs = art || (one && hasHero(one) ? one : '');
 
   return (

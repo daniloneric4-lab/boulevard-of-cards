@@ -2,16 +2,31 @@
 // Za svaki crtež postoji mala mapa lika (/vizuali/art/<ime>-w.png, belo = lik, mekane ivice)
 // i tačka oslonca (sredina lika, linija stopala). Slika se u WebGL-u blago razvlači od stopala
 // naviše, samo tamo gde je mapa bela, pa nema rupa ni duplih ivica.
-// Bolid (f1-2) nema mapu i ne diše.
 
 // [sredina lika po širini, linija stopala po visini], u delovima slike (0..1)
 export const BREATH: Record<string, [number, number]> = {
-  'f1-1': [0.635, 0.988], 'f1-3': [0.635, 0.983], 'f1-4': [0.506, 1],
-  'football-1': [0.562, 0.808], 'football-2': [0.649, 0.829], 'football-3': [0.677, 0.897], 'football-4': [0.663, 0.77],
-  'home-1': [0.401, 0.537], 'home-2': [0.532, 0.59],
-  'nba-1': [0.583, 0.877], 'nba-2': [0.625, 0.867], 'nba-3': [0.61, 0.658], 'nba-4': [0.49, 0.912],
-  'nfl-1': [0.651, 0.972], 'nfl-2': [0.658, 0.961], 'nfl-3': [0.639, 0.91], 'nfl-4': [0.464, 0.819],
-  'other-1': [0.678, 0.816], 'other-2': [0.674, 0.962], 'other-3': [0.686, 0.622], 'other-4': [0.706, 0.658],
+  'f1-1': [0.608, 0.975],
+  'f1-2': [0.447, 0.98],
+  'f1-3': [0.634, 0.969],
+  'f1-4': [0.563, 0.974],
+  'football-1': [0.557, 0.808],
+  'football-2': [0.652, 0.806],
+  'football-3': [0.678, 0.891],
+  'football-4': [0.664, 0.811],
+  'nba-1': [0.601, 0.877],
+  'nba-2': [0.625, 0.886],
+  'nba-3': [0.601, 0.658],
+  'nba-4': [0.455, 0.927],
+  'nfl-1': [0.666, 0.931],
+  'nfl-2': [0.657, 0.957],
+  'nfl-3': [0.644, 0.94],
+  'nfl-4': [0.464, 0.818],
+  'other-1': [0.681, 0.828],
+  'other-2': [0.673, 0.966],
+  'other-3': [0.751, 0.93],
+  'other-4': [0.724, 0.667],
+  'home-1': [0.401, 0.537],
+  'home-2': [0.533, 0.588],
 };
 
 const PERIOD = 5.5; // sekundi po udahu

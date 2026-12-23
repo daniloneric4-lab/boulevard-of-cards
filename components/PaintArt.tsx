@@ -1,6 +1,6 @@
 // Crtež u prskanoj boji koji prvo stoji kao skica olovkom, pa se oboji (samo CSS, radi i bez JavaScripta).
 // Koristi se za prazna stanja, 404, izvlačenje, nov oglas, prijavu...
-const POOL = ['football-1', 'football-2', 'football-3', 'football-4', 'nba-1', 'nba-2', 'nba-3', 'nfl-1', 'nfl-2', 'nfl-3', 'other-1', 'other-2', 'other-3', 'other-4', 'f1-1', 'f1-3', 'f1-4', 'nba-4', 'nfl-4'];
+const POOL = ['football-1', 'football-2', 'football-3', 'football-4', 'nba-1', 'nba-2', 'nba-3', 'nfl-1', 'nfl-2', 'nfl-3', 'other-1', 'other-2', 'other-3', 'other-4', 'f1-1', 'f1-2', 'f1-3', 'f1-4', 'nba-4', 'nfl-4'];
 
 // isti tekst uvek daje isti crtež, da se slika ne menja pri svakom osvežavanju
 export function pickArt(seed: string) {

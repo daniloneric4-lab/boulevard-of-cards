@@ -124,7 +124,7 @@ export function listingImage(path: string | null | undefined) {
 
 export function avatarUrl(path: string | null | undefined) {
   if (!path) return null;
-  if (path.startsWith('http')) return path;
+  if (path.startsWith('http') || path.startsWith('/vizuali/')) return path;
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${path}`;
 }
 

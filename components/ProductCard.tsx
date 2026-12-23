@@ -23,9 +23,11 @@ export default function ProductCard({ p }: { p: Product }) {
     <article className="prod">
       <div className="prod-img">
         {img ? <img src={img} alt={p.name} loading="lazy" /> : <img className="ph" src="/boc-b.png" alt="" aria-hidden="true" />}
-        <span className="pill pill-dark" style={{ position: 'absolute', left: 12, top: 12 }}>
-          {sportLabel(p.sport)}
-        </span>
+        {p.kind !== 'supply' ? (
+          <span className="pill pill-dark" style={{ position: 'absolute', left: 12, top: 12 }}>
+            {sportLabel(p.sport)}
+          </span>
+        ) : null}
       </div>
       <div className="prod-body">
         <div className="row" style={{ gap: 6 }}>
@@ -53,7 +55,7 @@ export default function ProductCard({ p }: { p: Product }) {
           <AddToCart productId={p.id} />
         ) : (
           <Link href="/prijava" className="btn btn-ghost" aria-disabled="true" style={{ pointerEvents: 'none', opacity: 0.6 }}>
-            {p.mode === 'sold_out' || p.stock === 0 ? 'Rasprodato' : 'Uskoro'}
+            {p.mode === 'sold_out' || (p.mode === 'in_stock' && p.stock === 0) ? 'Rasprodato' : 'Uskoro'}
           </Link>
         )}
       </div>

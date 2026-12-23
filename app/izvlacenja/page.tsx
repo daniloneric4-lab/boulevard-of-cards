@@ -45,7 +45,10 @@ export default async function Draws() {
       <div className="page">
         <section className="stack">
           <h2>Otvorena i sledeća izvlačenja</h2>
-          {active.length ? (
+          <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+            „Naše izvlačenje”: kutije koje već imamo, prijava je ovde na sajtu. „Topps izvlačenje”: kutije koje Topps prodaje samo preko izvlačenja. Mi se prijavljujemo kod Topps-a, a kad dobijemo kutije, otvaramo izvlačenje ovde.
+          </p>
+          {active.length || (toppsDraws ?? []).length ? (
             <div className="grid-tiles">
               {active.map((d, i) => {
                 const r = Array.isArray(d.releases) ? d.releases[0] : d.releases;
@@ -54,7 +57,7 @@ export default async function Draws() {
                     <div className="tile-media">
                       <CardArt seed={d.id} grade="SEALED" />
                       <span className="tile-tag">{sportLabel(r?.sport)}</span>
-                      <span className="tile-time">{DRAW_STATUS[d.status]}</span>
+                      <span className="tile-time">Naše izvlačenje · {DRAW_STATUS[d.status]}</span>
                     </div>
                     <div className="tile-body">
                       <span className="tile-title">{r?.name ?? 'Izvlačenje'}</span>
@@ -72,22 +75,6 @@ export default async function Draws() {
                   </Link>
                 );
               })}
-            </div>
-          ) : (
-            <Empty title="Trenutno nema otvorenih izvlačenja" text="Sledeće izvlačenje najavljujemo na početnoj i u obaveštenjima." href="/prijava?mode=signup" cta="Napravi nalog i budi prvi" />
-          )}
-        </section>
-
-        {(toppsDraws ?? []).length ? (
-          <section className="stack">
-            <div className="stack" style={{ gap: 4 }}>
-              <span className="kicker">Topps kalendar</span>
-              <h2>Topps kutije koje idu na izvlačenje</h2>
-              <p className="muted" style={{ fontSize: 14, margin: 0 }}>
-                Ove kutije Topps ne prodaje „ko pre klikne”, nego preko izvlačenja. Spisak se sam osvežava sa Topps kalendara. Mi se prijavljujemo za vas, a kad dobijemo kutije, otvaramo izvlačenje ovde.
-              </p>
-            </div>
-            <div className="grid-tiles">
               {(toppsDraws ?? []).map((r) => {
                 const img = productImage(r.image_url);
                 return (
@@ -123,8 +110,10 @@ export default async function Draws() {
                 );
               })}
             </div>
-          </section>
-        ) : null}
+          ) : (
+            <Empty title="Trenutno nema otvorenih izvlačenja" text="Sledeće izvlačenje najavljujemo na početnoj i u obaveštenjima." href="/prijava?mode=signup" cta="Napravi nalog i budi prvi" />
+          )}
+        </section>
 
         <section className="stack">
           <h2>Kako teče izvlačenje</h2>
