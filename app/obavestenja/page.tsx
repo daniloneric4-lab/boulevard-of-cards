@@ -4,27 +4,77 @@ import { requireUser } from '@/lib/auth';
 import SubmitButton from '@/components/SubmitButton';
 import TrashIcon from '@/components/TrashIcon';
 import { clearNotifications, deleteNotification, markAllRead, markRead } from '@/app/_act/market';
-import { NOTIF, date, money } from '@/lib/format';
+import { NOTIF, date, money, notifKind, toppsCount } from '@/lib/format';
 
 export const metadata: Metadata = { title: 'Obaveštenja' };
 export const dynamic = 'force-dynamic';
 
-const GROUPS: Record<string, string[]> = {
-  aukcije: ['outbid', 'auction_won', 'auction_sold', 'auction_unsold'],
-  izvlacenja: ['draw_won', 'draw_waitlist'],
-  poruke: ['offer_received', 'counter_offer', 'offer_accepted', 'trade_received', 'message'],
-  porudzbine: ['sold', 'shipped', 'payout_ready'],
-};
+type N = { id: string; type: string; payload: unknown; priority: number; read_at: string | null; created_at: string };
 
 export default async function Notifications({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const { f = 'sve' } = await searchParams;
   const { supabase, user } = await requireUser('/obavestenja');
-  let q = supabase.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100);
-  if (f === 'neprocitano') q = q.is('read_at', null);
-  else if (GROUPS[f]) q = q.in('type', GROUPS[f]);
-  const { data } = await q;
-  const list = data ?? [];
-  const unread = list.filter((n) => !n.read_at).length;
+  const { data } = await supabase.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(150);
+  const all = (data ?? []) as N[];
+  const unread = all.filter((n) => !n.read_at).length;
+  const admin = all.filter((n) => notifKind(n.type) === 'admin');
+  const mine = all.filter((n) => notifKind(n.type) === 'me');
+  const news = all.filter((n) => notifKind(n.type) === 'news');
+  const pick = (l: N[]) => (f === 'neprocitano' ? l.filter((n) => !n.read_at) : l);
+  const showMe = f === 'sve' || f === 'neprocitano' || f === 'za-tebe';
+  const showNews = f === 'sve' || f === 'neprocitano' || f === 'novosti';
+  const task = admin.find((n) => !n.read_at) ?? null;
+  const list = all;
+
+  const sub = (n: N) => {
+    const p = (n.payload ?? {}) as Record<string, string>;
+    if (n.type === 'topps_news') return [toppsCount(p, true), p.name ? 'poslednja: ' + p.name : null].filter(Boolean).join(' · ');
+    return [p.username ? '@' + p.username : null, p.title, p.name, p.amount_cents ? money(Number(p.amount_cents)) : null, p.price_cents ? money(Number(p.price_cents), p.currency) : null, p.position ? `mesto ${p.position}` : null, p.tracking ? `praćenje ${p.tracking}` : null].filter(Boolean).join(' · ');
+  };
+
+  const Row = ({ n, kind }: { n: N; kind: 'me' | 'news' }) => {
+    const def = NOTIF[n.type] ?? { title: n.type };
+    const p = (n.payload ?? {}) as Record<string, string>;
+    const href = def.href?.(p);
+    const title = n.type === 'topps_news' ? (Number(p.cards) && !Number(p.boxes) ? 'Topps je izbacio nove kartice' : !Number(p.cards) ? 'Nove kutije na Topps kalendaru' : 'Topps je izbacio nove kartice i kutije') : def.title;
+    return (
+      <div className={'list-row notif-row' + (kind === 'news' ? ' notif-news' : '') + (!n.read_at ? ' unread' : '')}>
+        {kind === 'news' ? (
+          <span className="notif-ico news" aria-hidden="true">✦</span>
+        ) : (
+          <span className={'notif-ico' + (n.priority >= 2 ? ' hot' : '')} aria-hidden="true">{n.priority >= 2 ? '!' : '•'}</span>
+        )}
+        <div className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+          <b>{title}</b>
+          <span className="muted" style={{ fontSize: 13 }}>{sub(n)}</span>
+          <span className="mono muted" style={{ fontSize: 12 }}>{date(n.created_at, true)}</span>
+        </div>
+        {href ? (
+          <Link href={href} className={'btn btn-sm ' + (kind === 'news' ? 'btn-ghost' : 'btn-dark')}>
+            {kind === 'news' ? 'Pogledaj' : 'Otvori'}
+          </Link>
+        ) : null}
+        {n.read_at ? (
+          <span className="read-box on" role="img" aria-label="Pročitano" title="Pročitano">✓</span>
+        ) : (
+          <form action={markRead}>
+            <input type="hidden" name="id" value={n.id} />
+            <button className="read-box" aria-label={`Označi kao pročitano: ${title}`} title="Označi kao pročitano" />
+          </form>
+        )}
+        <form action={deleteNotification}>
+          <input type="hidden" name="id" value={n.id} />
+          <button className="btn btn-sm btn-ghost" aria-label={`Obriši obaveštenje: ${title}`} title="Obriši">
+            <TrashIcon />
+          </button>
+        </form>
+      </div>
+    );
+  };
+
+  const meList = pick(mine);
+  const newsList = pick(news);
+  const nothing = (!showMe || !meList.length) && (!showNews || !newsList.length);
 
   return (
     <div className="page" style={{ maxWidth: 900 }}>
@@ -63,71 +113,68 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
       <div className="chips">
         {[
           ['sve', 'Sve'],
+          ['za-tebe', 'Za tebe'],
+          ['novosti', 'Novosti'],
           ['neprocitano', 'Nepročitano'],
-          ['aukcije', 'Aukcije'],
-          ['izvlacenja', 'Izvlačenja'],
-          ['poruke', 'Ponude i poruke'],
-          ['porudzbine', 'Porudžbine'],
         ].map(([k, l]) => (
           <Link key={k} href={`/obavestenja?f=${k}`} className={'chip' + (f === k ? ' on' : '')}>
             {l}
           </Link>
         ))}
       </div>
-      {list.length ? (
-        <div className="list">
-          {list.map((n) => {
-            const def = NOTIF[n.type] ?? { title: n.type };
-            const p = (n.payload ?? {}) as Record<string, string>;
-            const href = def.href?.(p);
-            return (
-              <div key={n.id} className="list-row" style={!n.read_at ? { background: '#fff7f6', margin: '0 -12px', padding: '14px 12px', borderRadius: 12 } : undefined}>
-                <span className="ava" style={{ width: 40, height: 40, background: n.priority >= 2 ? 'var(--bc-red)' : 'var(--bc-carbon)', fontSize: 16 }} aria-hidden="true">
-                  {n.priority >= 2 ? '!' : '•'}
-                </span>
-                <div className="stack" style={{ gap: 2, flex: 1 }}>
-                  <b>{def.title}</b>
-                  <span className="muted" style={{ fontSize: 13 }}>
-                    {[p.username ? '@' + p.username : null, p.title, p.name, p.amount_cents ? money(Number(p.amount_cents)) : null, p.price_cents ? money(Number(p.price_cents), p.currency) : null, p.position ? `mesto ${p.position}` : null, p.tracking ? `praćenje ${p.tracking}` : null].filter(Boolean).join(' · ')}
-                  </span>
-                  <span className="mono muted" style={{ fontSize: 12 }}>
-                    {date(n.created_at, true)}
-                  </span>
-                </div>
-                {href ? (
-                  <Link href={href} className="btn btn-sm btn-dark">
-                    Otvori
-                  </Link>
-                ) : null}
-                {n.read_at ? (
-                  <span className="read-box on" role="img" aria-label="Pročitano" title="Pročitano">
-                    ✓
-                  </span>
-                ) : (
-                  <form action={markRead}>
-                    <input type="hidden" name="id" value={n.id} />
-                    <button className="read-box" aria-label={`Označi kao pročitano: ${def.title}`} title="Označi kao pročitano" />
-                  </form>
-                )}
-                <form action={deleteNotification}>
-                  <input type="hidden" name="id" value={n.id} />
-                  <button className="btn btn-sm btn-ghost" aria-label={`Obriši obaveštenje: ${def.title}`} title="Obriši">
-                    <TrashIcon />
-                  </button>
-                </form>
-              </div>
-            );
-          })}
+
+      {task && f !== 'novosti' ? (
+        <div className="notif-task">
+          <div className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+            <span className="kicker" style={{ color: '#ffb4ab' }}>Samo za vlasnike</span>
+            <b>{toppsCount((task.payload ?? {}) as Record<string, unknown>, false) || 'Nove Topps stavke'} čeka sliku</b>
+            <span style={{ fontSize: 13, opacity: 0.7 }}>Baza je našla nove stvari na Topps-u. Dodaj im slike da bi se lepo videle na sajtu.</span>
+          </div>
+          <Link href="/admin/topps" className="btn btn-sm btn-red">Dodaj slike</Link>
+          <form action={markRead}>
+            <input type="hidden" name="id" value={task.id} />
+            <button className="btn btn-sm btn-ghost" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.3)' }}>Kasnije</button>
+          </form>
         </div>
-      ) : (
+      ) : null}
+
+      {showMe && meList.length ? (
+        <section className="stack" style={{ gap: 4 }}>
+          <div className="notif-head">
+            <h3>Za tebe</h3>
+            <span className="muted">ponude, poruke, aukcije i porudžbine</span>
+          </div>
+          <div className="list">
+            {meList.map((n) => (
+              <Row key={n.id} n={n} kind="me" />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {showNews && newsList.length ? (
+        <section className="stack notif-news-box" style={{ gap: 4 }}>
+          <div className="notif-head">
+            <h3>Novosti sa Bulevara</h3>
+            <span className="muted">šta je novo na Topps-u i sa tvoje liste želja</span>
+          </div>
+          <div className="list">
+            {newsList.map((n) => (
+              <Row key={n.id} n={n} kind="news" />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {nothing ? (
         <div className="empty">
-          <span className="empty-t">Nema obaveštenja</span>
+          <span className="empty-t">{f === 'neprocitano' ? 'Sve je pročitano' : 'Nema obaveštenja'}</span>
           <span className="muted">Nova obaveštenja stižu ovde i na e-poštu, kako podesiš.</span>
         </div>
-      )}
+      ) : null}
       <div className="card stack">
         <span className="muted" style={{ fontSize: 14 }}>
-          Obaveštenja o nadlicitiranju i izvlačenju stižu odmah. Ostala dobijaš jednom dnevno, da te ne zatrpavamo.
+          Obaveštenja o ponudama, nadlicitiranju i izvlačenju stižu odmah. Novosti sa Topps-a skupljamo u jedno obaveštenje dnevno, da te ne zatrpavamo.
         </span>
         <Link href="/podesavanja#obavestenja" className="lnk">
           Sva podešavanja obaveštenja →

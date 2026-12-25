@@ -34,8 +34,6 @@ const PICKS: Record<string, Pick[]> = {
     { img: 'nfl-3', faces: 'L' }, // linebacker kroz blato
     { img: 'nfl-4', faces: 'L' }, // trkač sa loptom pod rukom
   ],
-  // samo za „Sve” u prodavnici i na aukcijama (crteži stižu posle)
-  all: [],
   other: [
     { img: 'other-1', faces: 'L' }, // bejzbol, udarac lopte
     { img: 'other-2', faces: 'L' }, // tenis, forhend

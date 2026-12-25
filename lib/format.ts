@@ -158,9 +158,27 @@ export const NOTIF: Record<string, { title: string; href?: (p: Record<string, st
   listing_watched: { title: 'Neko prati tvoj oglas', href: (p) => `/oglas/${p.listing_id}` },
   new_bid: { title: 'Nova ponuda na tvojoj aukciji', href: (p) => `/oglas/${p.listing_id}` },
   wish_match: { title: 'Kartica sa tvoje liste želja je na sajtu', href: (p) => `/oglas/${p.listing_id}` },
+  topps_admin: { title: 'Topps stavke čekaju sliku', href: () => '/admin/topps' },
+  topps_news: { title: 'Topps je izbacio nešto novo', href: (p) => (Number(p.cards) ? '/lista-zelja?tab=kartice' : '/lista-zelja?tab=kutije') },
   topps_new_box: { title: 'Nova kutija na Topps kalendaru: dodaj sliku', href: () => '/admin/topps' },
   topps_new_card: { title: 'Nova Topps NOW kartica: dodaj sliku', href: () => '/admin/topps' },
   topps_now_gone: { title: 'Topps NOW kartica sa tvoje liste više nije u prodaji', href: () => '/lista-zelja?tab=kartice' },
   release_update: { title: 'Promena kod kutije koju čekaš', href: () => '/lista-zelja?tab=kutije' },
 };
+export const NOTIF_ADMIN = ['topps_admin', 'topps_new_box', 'topps_new_card'];
+export const NOTIF_NEWS = ['topps_news', 'wish_match', 'wish_sold', 'topps_now_gone', 'release_update'];
+export function notifKind(type: string): 'admin' | 'news' | 'me' {
+  return NOTIF_ADMIN.includes(type) ? 'admin' : NOTIF_NEWS.includes(type) ? 'news' : 'me';
+}
+const plural = (n: number, one: string, few: string, many: string) => {
+  const m10 = n % 10, m100 = n % 100;
+  return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+};
+export function toppsCount(p: Record<string, unknown>, novo: boolean) {
+  const c = Number(p.cards) || 0, b = Number(p.boxes) || 0;
+  const parts: string[] = [];
+  if (c) parts.push(`${c} ${novo ? plural(c, 'nova Topps NOW kartica', 'nove Topps NOW kartice', 'novih Topps NOW kartica') : plural(c, 'kartica', 'kartice', 'kartica')}`);
+  if (b) parts.push(`${b} ${novo ? plural(b, 'nova kutija', 'nove kutije', 'novih kutija') : plural(b, 'kutija', 'kutije', 'kutija')}`);
+  return parts.join(' i ');
+}
 export const SALE_TYPE: Record<string, string> = { preorder: 'Preorder', draw: 'Izvlačenje', order: 'U prodaji', coming_soon: 'Uskoro' };

@@ -565,3 +565,17 @@ a.lnk:hover { text-decoration: underline; }
 /* lista želja: Kartice / Kutije */
 .wish-tabs { margin-bottom: 4px; }
 .wish-tabs .chip { font-size: 15px; padding: 10px 22px; }
+
+/* Obaveštenja: lično / novosti / vlasnici */
+.notif-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.notif-head h3 { font-size: 18px; }
+.notif-head .muted { font-size: 13px; }
+.notif-ico { width: 40px; height: 40px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--bc-carbon); color: #fff; font-weight: 800; font-size: 16px; }
+.notif-ico.hot { background: var(--bc-red); }
+.notif-ico.news { background: #fff; color: var(--bc-red); border: 2px dashed rgba(220, 40, 30, 0.45); font-size: 15px; }
+.notif-row.unread { background: #fff7f6; margin: 0 -12px; padding: 14px 12px; border-radius: 12px; }
+.notif-news-box { background: #faf8f4; border: 1px solid var(--bc-line); border-radius: 18px; padding: 16px 18px 6px; margin-top: 10px; }
+.notif-news-box .list-row { border-bottom-color: rgba(0, 0, 0, 0.06); }
+.notif-row.notif-news.unread { background: #fff; }
+.notif-task { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--bc-carbon); color: #fff; border-radius: 16px; padding: 16px 18px; }
+.notif-task b { font-size: 16px; }
